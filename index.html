@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Escala da Loja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+/* VOICE everyday work tool for a shop owner, his manager and staff, used mostly on a phone
+   IDEA the shift board pinned in the stockroom, turned into a pocket app
+   PICTURE the day's timeline: one bar per clerk from 09:00 to 19:00, pauses cut out, coverage strip below
+   COLOUR white ground, ink, Angra sea blue leads, one colour per clerk, coral for problems and days off, sand for holidays
+   TYPE Archivo 800 display + Inter text
+   LAYOUT laptop: title row, top tabs, timeline full width, lists in two columns; phone: timeline first, bottom tab bar like an app */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1419);--ink:light-dark(#14202a,#e8eef2);--mute:light-dark(#5b6b77,#9db0bd);--line:light-dark(#dbe3e9,#26343f);--panel:light-dark(#f4f7f9,#141d24);--sea:light-dark(#0b5c8a,#4fb0e6);--seaT:light-dark(#e2f0f8,#123247);--coral:light-dark(#c8432c,#ff8a73);--coralT:light-dark(#fde6e1,#3d1d18);--sand:light-dark(#8a6514,#e8c46a);--sandT:light-dark(#fbf0d6,#33290f);--vio:light-dark(#6a3fb5,#c3a6ff);--vioT:light-dark(#efe7fb,#2a1f3f);--gray:light-dark(#eef1f3,#1b252d);--ok:light-dark(#1d7a46,#5fd08f);
+--c0:light-dark(#0b5c8a,#4fb0e6);--c1:light-dark(#0f8a6a,#4fd6ae);--c2:light-dark(#b8690b,#f2b45a);--c3:light-dark(#7a3fb5,#c3a6ff);--c4:light-dark(#b8326a,#ff86b8);--c5:light-dark(#3d5a14,#a9d36a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:20px 120px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1280px;margin:0 auto}
+h1{font:800 clamp(28px,4vw,40px)/1.05 Archivo,Inter,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:600 19px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
+.big{font:800 clamp(26px,4.4vw,38px)/1.08 Archivo,Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sub{color:var(--mute);margin:4px 0 0;font-size:14px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs button{border:0;background:none;color:var(--mute);font:600 15px Inter,sans-serif;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;min-height:44px;display:flex;gap:8px;align-items:center}
+.tabs button[aria-selected=true]{color:var(--sea);border-bottom-color:var(--sea)}
+.tabs svg{width:20px;height:20px}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;padding:9px 14px;border-radius:10px;cursor:pointer;min-height:42px}
+.btn:hover{border-color:var(--sea)}
+.btn.pri{background:var(--sea);border-color:var(--sea);color:var(--bg)}
+.btn.on{background:var(--coralT);border-color:var(--coral);color:var(--coral)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ico{width:42px;padding:0;font-size:18px}
+.wk{font:600 16px Archivo,Inter,sans-serif;white-space:nowrap;padding:0 4px}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font:600 13px Inter,sans-serif;background:var(--gray);color:var(--ink);white-space:nowrap}
+.chip.sea{background:var(--seaT);color:var(--sea)}.chip.coral{background:var(--coralT);color:var(--coral)}.chip.sand{background:var(--sandT);color:var(--sand)}.chip.vio{background:var(--vioT);color:var(--vio)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.alertbox{border-radius:12px;background:var(--coralT);padding:12px 16px;margin:0 0 18px}
+.alertbox summary{cursor:pointer;font-weight:600;color:var(--coral)}
+.alertbox ul{margin:10px 0 0;padding:0;list-style:none}
+.alertbox li{padding:6px 0;border-top:1px solid color-mix(in srgb,var(--coral) 25%,transparent);font-size:14px}
+.okbox{border-radius:12px;background:var(--seaT);color:var(--sea);padding:10px 16px;margin:0 0 18px;font-weight:600;font-size:14px}
+.note{background:var(--sandT);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+.err{background:var(--coralT);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+.link{border:0;background:none;color:var(--sea);font:600 14px Inter,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
+/* timeline */
+.tl-wrap{--lw:102px;border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px}
+.tl-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px;min-height:46px}
+.tl-name{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.track{position:relative;height:34px;border-radius:8px;background:var(--panel)}
+.seg{position:absolute;top:0;bottom:0;border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 12px Inter,sans-serif;overflow:hidden;white-space:nowrap}
+.seg.work{color:#fff;justify-content:flex-start;padding-left:10px}
+#bar[hidden]{display:none}
+.seg.pause{background:repeating-linear-gradient(135deg,var(--bg) 0 6px,var(--panel) 6px 12px);border:1.5px dashed var(--line);color:var(--ink)}
+.seg.off{left:0;right:0;background:var(--coralT);color:var(--coral)}
+.seg.aus{left:0;right:0;background:var(--vioT);color:var(--vio)}
+.ticks{position:relative;height:18px;margin-left:var(--lw,102px);font:500 11px Inter,sans-serif;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.cov{display:flex;height:30px;border-radius:8px;overflow:hidden}
+.cov div{flex:1;display:flex;align-items:center;justify-content:center;font:600 12px Inter,sans-serif;border-right:1px solid var(--bg)}
+.now{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--coral);z-index:2}
+.now::before{content:"agora";position:absolute;top:-16px;left:-14px;font:600 11px Inter,sans-serif;color:var(--coral)}
+.lanes{position:relative;--lw:102px}
+.closed{border-radius:14px;background:var(--sandT);padding:28px 20px;text-align:center}
+.closed b{display:block;font:800 26px Archivo,Inter,sans-serif;color:var(--sand)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:22px}
+.panel{background:var(--panel);border-radius:14px;padding:18px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.tm{font:800 15px Archivo,Inter,sans-serif;white-space:nowrap}
+.warn{color:var(--coral);font-weight:600}.okc{color:var(--ok);font-weight:600}
+.small{font-size:13px;color:var(--mute)}
+/* week */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 6px;text-align:left;vertical-align:middle}
+.board th{font:600 12px Inter,sans-serif;color:var(--mute);border-bottom:2px solid var(--ink);text-align:center}
+.board th:first-child{text-align:left}
+.board th button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0}
+.board th .d{display:block;font:800 18px Archivo,Inter,sans-serif;color:var(--ink)}
+.board td{border-bottom:1px solid var(--line)}
+.board td.who{font-weight:600;font-size:14px;white-space:nowrap}
+.pill{display:block;width:100%;text-align:center;border:0;border-radius:8px;padding:7px 4px;font:600 12px Inter,sans-serif;white-space:nowrap}
+button.pill{cursor:pointer}button.pill:hover{outline:2px solid var(--sea)}
+.p-w{background:var(--seaT);color:var(--sea)}.p-f{background:var(--coralT);color:var(--coral)}.p-h{background:var(--sandT);color:var(--sand)}.p-a{background:var(--vioT);color:var(--vio)}.p-c{background:var(--gray);color:var(--mute)}
+.mv{display:block;font-size:10px;font-weight:500}
+.sh{display:none}
+.tot td{font-weight:600;border-bottom:0;text-align:center}.tot td:first-child{text-align:left}
+.htag{display:block;font:600 10px Inter,sans-serif;color:var(--sand);white-space:normal;line-height:1.2}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lst td,.lst th{border-bottom:1px solid var(--line);font-size:14px}
+.lst th{color:var(--mute);font-weight:600}
+.lst tr.sun td,.lst tr.hol td{color:var(--mute)}.lst tr.hol td{background:var(--sandT)}
+.lst tr.today td{box-shadow:inset 0 2px 0 var(--sea)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.people{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.people button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px 6px 8px;font:600 14px Inter,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:42px}
+.people button[aria-pressed=true]{border-color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+label{display:block;font-size:13px;color:var(--mute);font-weight:500}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;margin-top:4px;min-height:44px}
+input[type=checkbox]{width:22px;min-height:22px;margin:0;vertical-align:middle}
+.emp{display:grid;grid-template-columns:minmax(120px,1.4fr) repeat(2,minmax(100px,1fr)) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:end}
+.x{border:0;background:none;color:var(--coral);font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.sec{margin-top:30px}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#bar .btn{border-color:transparent}
+#bar .small{color:inherit;opacity:.8}
+.bnav{display:none}
+@media(max-width:700px){
+ .tabs{display:none}
+ .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+ .bnav button{border:0;background:none;color:var(--mute);font:600 11px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;cursor:pointer;min-height:52px}
+ .bnav button[aria-selected=true]{color:var(--sea)}
+ .bnav svg{width:22px;height:22px}
+ #bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ .grid2{grid-template-columns:minmax(0,1fr)}
+ .tl-row{grid-template-columns:64px minmax(0,1fr);gap:6px}.tl-wrap{--lw:70px}.lanes{--lw:70px}.tl-name{font-size:12px;gap:5px}.cov div{font-size:10px}
+ .tl-wrap{padding:12px 10px 10px}
+ .lg{display:none}.sh{display:inline}
+ .board th,.board td{padding:6px 2px}.board td.who{font-size:13px}
+ .board th .d{font-size:15px}
+ .pill{padding:8px 2px}
+ .emp{grid-template-columns:repeat(2,minmax(0,1fr))}.emp .nm{grid-column:1/-1}.emp .nav{grid-column:1/-1}
+ table{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="band">
+<div class="head"><div><h1>Escala da Loja</h1><p class="sub" id="sub"></p></div><div class="nav" id="nav"></div></div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="view"></div>
+<p class="small" style="margin-top:32px">Escala 5x2 pela EC 141/2026 (início em 16/12/2026): até 42h por semana, 40h a partir de 16/12/2027. Folga que cai em feriado passa para sexta, ou sábado se sexta também for feriado. Feriados nacionais, estaduais (RJ) e municipais de Angra dos Reis. Confira com a contabilidade e a convenção coletiva antes de aplicar.</p>
+</div>
+<nav class="bnav" id="bnav" role="tablist"></nav>
+<div id="bar" hidden></div>
+</div>
+<script id="main">
+{
+const REPO='anthonyafif/escala-loja',API='https://api.github.com/repos/'+REPO+'/contents/escala.json';
+const clone=o=>JSON.parse(JSON.stringify(o));
+let saved=null,S=null,sha=null,pend=[],KEY=null,NOME='',EDIT=false,saving=false;
+try{KEY=localStorage.getItem('escala-chave');NOME=localStorage.getItem('escala-nome')||''}catch(e){}
+const b64dec=c=>new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g,'')),ch=>ch.charCodeAt(0)));
+const b64enc=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const gh=(url,o={})=>fetch(url,{method:o.method||'GET',body:o.body,cache:'no-store',headers:{Accept:'application/vnd.github+json',...(o.auth&&KEY?{Authorization:'Bearer '+KEY}:{}),...(o.headers||{})}});
+const DN=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],DL=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
+const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const TIPOS=['Férias','Atestado','Falta','Folga extra','Outro'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d,12)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dm=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+const dmy=d=>dm(d)+'/'+d.getFullYear();
+const monOf=d=>add(d,-((d.getDay()+6)%7));
+const mins=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return(h||0)*60+(m||0)};
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const hrs=m=>(m%60?(m/60).toFixed(1).replace('.',','):m/60)+'h';
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const now=new Date(),today=new Date(now);today.setHours(12,0,0,0);
+const E=id=>S.equipe.find(e=>e.id===id);
+const col=id=>{const i=S.equipe.findIndex(e=>e.id===id),e=S.equipe[i];return`var(--c${((e&&e.cor!=null)?e.cor:Math.max(0,i))%6})`};
+const daily=e=>mins(e.saida)-mins(e.entrada)-S.almocoMin;
+const limitOf=mon=>(add(mon,5)>=P('2027-12-16')?40:42)*60;
+const dirty=()=>JSON.stringify(S)!==JSON.stringify(saved);
+const mark=txt=>{pend.push(txt);render()};
+const nm=ids=>ids.map(id=>E(id)?E(id).nome:'?').join(', ').replace(/, ([^,]*)$/,' e $1')||'ninguém';
+const firstMon=()=>{const st=monOf(P(S.inicio)),tm=monOf(today);return tm<st?st:tm};
+function week(mon){
+  const fm=Object.fromEntries(S.feriados.map(f=>[f.d,f])),start=monOf(P(S.inicio));
+  const wi=Math.floor(Math.round((mon-start)/864e5)/7),r=((wi%4)+4)%4;
+  const days=[...Array(7)].map((_,i)=>{const d=add(mon,i),hol=fm[iso(d)]||null;return{d,i,hol,closed:i===6||(!!hol&&!hol.abre)}});
+  const cnt={4:0,5:0},off={};
+  S.equipe.forEach((e,k)=>{const b=(r+k)%4;let auto=b,moved=false;
+    if(days[b].closed){const c=[4,5].filter(j=>!days[j].closed).sort((a,c2)=>cnt[a]-cnt[c2]);if(c.length){auto=c[0];cnt[auto]++;moved=true}}
+    const t=S.trocas[iso(mon)+'|'+e.id];const troca=t!=null&&t!==auto&&!days[t].closed;
+    off[e.id]={idx:troca?t:auto,auto,base:b,moved:moved&&!troca,troca}});
+  days.forEach(x=>{x.aus={};S.ausencias.forEach(a=>{if(iso(x.d)>=a.de&&iso(x.d)<=a.ate&&E(a.e))x.aus[a.e]=a});
+    x.present=x.closed?[]:S.equipe.filter(e=>off[e.id].idx!==x.i&&!x.aus[e.id]).map(e=>e.id);
+    x.off=x.closed?[]:S.equipe.filter(e=>off[e.id].idx===x.i).map(e=>e.id)});
+  return{r:r+1,mon,days,off,before:mon<start};
+}
+function pauses(x){if(x.closed||!x.present.length)return[];const out=[];
+  const ord=[...x.present].sort((a,b)=>mins(E(a).entrada)-mins(E(b).entrada)||S.equipe.indexOf(E(a))-S.equipe.indexOf(E(b)));
+  const g=Math.max(1,Math.min(S.pausa.saem,ord.length-S.pausa.ficam));const groups=[];for(let i=0;i<ord.length;i+=g)groups.push(ord.slice(i,i+g));
+  let t=mins(S.pausa.almoco);groups.forEach(sai=>{out.push({s:t,e:t+S.almocoMin,t:hm(t),end:hm(t+S.almocoMin),lab:'Almoço',sai,fica:ord.filter(id=>!sai.includes(id))});t+=S.almocoMin});
+  t=Math.max(mins(S.pausa.cafe),t);groups.forEach(sai=>{out.push({s:t,e:t+S.cafeMin,t:hm(t),end:hm(t+S.cafeMin),lab:'Café',sai,fica:ord.filter(id=>!sai.includes(id))});t+=S.cafeMin});
+  return out;
+}
+function issues(w){const L=[];const ab=mins(S.loja.abre),fe=mins(S.loja.fecha);
+  w.days.forEach(x=>{if(x.closed)return;const p=x.present.map(E);const tag=`${DN[x.i]} ${dm(x.d)}`;
+    if(!p.length)L.push({lv:'e',d:x.d,t:`${tag}: loja sem nenhum funcionário`});
+    else{if(!p.some(e=>mins(e.entrada)<=ab))L.push({lv:'e',d:x.d,t:`${tag}: ninguém para abrir às ${S.loja.abre}`});
+      if(!p.some(e=>mins(e.saida)>=fe))L.push({lv:'e',d:x.d,t:`${tag}: ninguém para fechar às ${S.loja.fecha}`});
+      if(p.length<S.loja.minimo)L.push({lv:'w',d:x.d,t:`${tag}: só ${p.length} na loja (mínimo ${S.loja.minimo})`});
+      pauses(x).forEach(q=>{if(!q.fica.length)L.push({lv:'e',d:x.d,t:`${tag} ${q.t}: ${q.lab.toLowerCase()} deixa a loja vazia`});else if(q.fica.length<S.pausa.ficam)L.push({lv:'w',d:x.d,t:`${tag} ${q.t}: no ${q.lab.toLowerCase()} fica só ${q.fica.length} na loja`});
+        if(q.sai.some(id=>q.e>mins(E(id).saida)))L.push({lv:'w',d:x.d,t:`${tag}: ${q.lab.toLowerCase()} das ${q.t} termina depois da saída de ${nm(q.sai)}`})})}
+    if(x.hol&&x.hol.abre)L.push({lv:'w',d:x.d,t:`${tag}: loja aberta no feriado (${x.hol.n}). Pela CCT do comércio de Angra: Termo de Adesão no sindicato até 5 dias antes, abono e folga compensatória em até 15 dias. Em 25/12 e 1/5 só com autorização.`})});
+  S.equipe.forEach(e=>{const n=w.days.filter(x=>!x.closed&&w.off[e.id].idx!==x.i&&!x.aus[e.id]).length,h=n*daily(e);
+    if(h>limitOf(w.mon))L.push({lv:'e',d:w.mon,t:`Semana ${dm(w.mon)}: ${e.nome} com ${hrs(h)}, acima de ${hrs(limitOf(w.mon))}`})});
+  if(S.almocoMin<60||S.almocoMin>120)L.push({lv:'e',d:w.mon,t:'Almoço fora do intervalo de 1h a 2h (CLT, art. 71)'});
+  return L;
+}
+function cell(w,e,x){if(x.i===6)return['p-c','Fechado','—'];if(x.hol&&!x.hol.abre)return['p-h','Feriado','Fer'];
+  const a=x.aus[e.id];if(a)return['p-a',a.tipo,a.tipo.slice(0,3)];const o=w.off[e.id];
+  if(o.idx===x.i)return['p-f','Folga','F',o.troca?'troca':o.moved?'veio de '+DN[o.base]:''];
+  return['p-w',e.entrada+'–'+e.saida,'✓',x.hol&&x.hol.abre?'feriado':''];}
+function upcoming(n){const out=[];let m=firstMon();for(let i=0;i<n;i++){out.push(...issues(week(m)).map(q=>({...q,mon:m})));m=add(m,7)}return out}
+const IC={dia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+semana:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+mes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h2M14 13h2M8 17h2M14 17h2"/></svg>',
+pessoas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.9 5.3 5.4"/></svg>',
+ajustes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'};
+const TABS=[['dia','Dia'],['semana','Semana'],['mes','Mês'],['pessoas','Equipe'],['ajustes','Ajustes']];
+let tab='dia',dsel,cur,mcur,edit=null,pid=null,msg='';
+try{tab=localStorage.getItem('escala-tab2')||'dia'}catch(e){}
+try{const t=sessionStorage.getItem('escala-tab2');if(t){tab=t;sessionStorage.removeItem('escala-tab2')}}catch(e){}
+if(!TABS.some(t=>t[0]===tab))tab='dia';
+function initDates(){const st=P(S.inicio);dsel=today<monOf(st)?monOf(st):new Date(today);cur=monOf(dsel);mcur=new Date(dsel.getFullYear(),dsel.getMonth(),1,12);pid=S.equipe[0]&&S.equipe[0].id}
+const $=id=>document.getElementById(id);
+function go(t){tab=t;edit=null;msg='';try{localStorage.setItem('escala-tab2',t)}catch(e){}render();window.scrollTo(0,0)}
+function render(){
+  const up=upcoming(12),ne=up.filter(q=>q.lv==='e').length;
+  const tb=TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${IC[k]}<span>${l}</span>${k==='dia'&&ne?`<span class="chip coral" style="padding:0 7px">${ne}</span>`:''}</button>`).join('');
+  $('tabs').innerHTML=tb;$('bnav').innerHTML=tb;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+  $('sub').textContent=`Angra dos Reis · seg a sáb, ${S.loja.abre} às ${S.loja.fecha}`;
+  $('nav').innerHTML='';
+  ({dia:()=>rDia(up),semana:()=>rSemana(up),mes:rMes,pessoas:rPessoas,ajustes:rAj})[tab]();
+  rBar();
+}
+function alertsBox(up){const e=up.filter(q=>q.lv==='e'),w=up.filter(q=>q.lv==='w');
+  if(!up.length)return`<div class="okbox">✓ Escala sem problemas nas próximas 12 semanas</div>`;
+  return`<details class="alertbox"><summary>${e.length?e.length+' problema'+(e.length>1?'s':''):''}${e.length&&w.length?' e ':''}${w.length?w.length+' aviso'+(w.length>1?'s':''):''} nas próximas 12 semanas</summary><ul>${up.map(q=>`<li><b>${q.lv==='e'?'Problema':'Aviso'}:</b> ${esc(q.t)} <button class="link" data-go="${iso(q.d)}">ver dia</button></li>`).join('')}</ul></details>`}
+function wireGo(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{dsel=P(b.dataset.go);cur=monOf(dsel);go('dia')})}
+function rDia(up){
+  $('nav').innerHTML=`<button class="btn ico" id="dp" aria-label="Dia anterior">‹</button><button class="btn" id="dh">Hoje</button><button class="btn ico" id="dn" aria-label="Próximo dia">›</button>`;
+  $('dp').onclick=()=>{dsel=add(dsel,-1);render()};$('dn').onclick=()=>{dsel=add(dsel,1);render()};$('dh').onclick=()=>{dsel=new Date(today);render()};
+  const w=week(monOf(dsel)),x=w.days[(dsel.getDay()+6)%7],isT=iso(dsel)===iso(today);
+  const title=`${isT?'Hoje, ':''}${DL[x.i]}, ${dsel.getDate()} de ${MN[dsel.getMonth()]}`;
+  const chips=[];
+  if(x.closed)chips.push(`<span class="chip sand">${x.hol?esc(x.hol.n):'Domingo'} · loja fechada</span>`);
+  else{chips.push(`<span class="chip sea">${x.present.length} na loja</span>`);
+    x.off.forEach(id=>chips.push(`<span class="chip coral"><span class="dot" style="background:${col(id)}"></span>${esc(E(id).nome)} de folga${w.off[id].troca?' (troca)':w.off[id].moved?' (por feriado)':''}</span>`));
+    Object.values(x.aus).forEach(a=>chips.push(`<span class="chip vio">${esc(E(a.e).nome)}: ${esc(a.tipo.toLowerCase())}</span>`));
+    if(x.hol)chips.push(`<span class="chip sand">${esc(x.hol.n)} · loja aberta</span>`)}
+  if(w.before)chips.push(`<span class="chip">Rodízio começa em ${dmy(P(S.inicio))}</span>`);
+  const dayIss=issues(w).filter(q=>iso(q.d)===iso(dsel));
+  let body='';
+  if(x.closed){body=`<div class="closed"><b>Loja fechada</b><span class="small">${x.hol?esc(x.hol.n)+' ('+esc(x.hol.t)+'). Feriado é descanso pago, além das duas folgas da semana.':'Domingo: folga de todos.'}</span></div>`}
+  else{const ps=pauses(x);
+    const A=Math.min(mins(S.loja.abre),...x.present.map(id=>mins(E(id).entrada))),B=Math.max(mins(S.loja.fecha),...x.present.map(id=>mins(E(id).saida)));
+    const pct=m=>((m-A)/(B-A)*100).toFixed(2)+'%',wd=(a,b)=>((b-a)/(B-A)*100).toFixed(2)+'%';
+    const ticks=[];for(let h=Math.ceil(A/60)*60;h<=B;h+=60)ticks.push(`<span style="left:${pct(h)}">${h/60}h</span>`);
+    const rows=S.equipe.map(e=>{let tr='';
+      if(x.present.includes(e.id)){const s=mins(e.entrada),f=mins(e.saida);tr=`<div class="seg work" style="left:${pct(s)};width:${wd(s,f)};background:${col(e.id)}"><span class="lg">${esc(e.entrada)}–${esc(e.saida)}</span></div>`;
+        ps.filter(p=>p.sai.includes(e.id)).forEach(p=>{tr+=`<div class="seg pause" style="left:${pct(p.s)};width:${wd(p.s,p.e)}" title="${p.lab} ${p.t}–${p.end}"><span class="lg">${p.lab}</span></div>`})}
+      else if(x.aus[e.id])tr=`<div class="seg aus">${esc(x.aus[e.id].tipo)}</div>`;
+      else tr=`<div class="seg off">Folga</div>`;
+      return`<div class="tl-row"><div class="tl-name"><span class="dot" style="background:${col(e.id)}"></span>${esc(e.nome)}</div><div class="track">${tr}</div></div>`}).join('');
+    const cov=[];for(let m=A;m<B;m+=30){const mid=m+15,n=x.present.filter(id=>mins(E(id).entrada)<=mid&&mins(E(id).saida)>mid&&!ps.some(p=>p.sai.includes(id)&&p.s<=mid&&p.e>mid)).length;
+      const bad=n<S.pausa.ficam;cov.push(`<div style="background:${bad?'var(--coralT)':'color-mix(in srgb,var(--sea) '+(12+n*14)+'%,var(--bg))'};color:${bad?'var(--coral)':n>=3?'var(--bg)':'var(--ink)'}" title="${hm(m)}: ${n} na loja">${n}</div>`)}
+    const nowM=now.getHours()*60+now.getMinutes(),nowL=isT&&nowM>=A&&nowM<=B?`<div class="now" style="left:calc(var(--lw) + (100% - var(--lw)) * ${((nowM-A)/(B-A)).toFixed(4)})"></div>`:'';
+    body=`<div class="tl-wrap"><div class="ticks">${ticks.join('')}</div><div class="lanes">${rows}${nowL}<div class="tl-row" style="margin-top:6px"><div class="tl-name small">Na loja</div><div class="cov">${cov.join('')}</div></div></div></div>
+    <div class="grid2"><div class="panel"><h2>Pausas do dia</h2><ul class="list">${ps.map(p=>`<li><span class="tm">${p.t}–${p.end}</span><span><b>${p.lab==='Café'?'Café da tarde':'Almoço'}</b>: ${esc(nm(p.sai))}<br><span class="${p.fica.length<S.pausa.ficam?'warn':'small'}">${!p.fica.length?'Ninguém fica na loja!':'Ficam '+esc(nm(p.fica))}</span></span></li>`).join('')}</ul>
+    <p class="small" style="margin:10px 0 0">Ficam sempre pelo menos ${S.pausa.ficam} na loja: com 4 trabalhando saem 2 por vez, com 3 sai 1 por vez.</p></div>
+    <div class="panel"><h2>${isT?'Agora':'Resumo do dia'}</h2>${isT?nowCard(x,ps,nowM):`<ul class="list">${x.present.map(id=>`<li><span class="tm" style="color:${col(id)}">${esc(E(id).entrada)}</span><span>${esc(E(id).nome)} até ${esc(E(id).saida)}</span></li>`).join('')}</ul>`}</div></div>`}
+  $('view').innerHTML=`${alertsBox(up)}<p class="big">${title}</p><div class="status">${chips.join('')}</div>${dayIss.length?`<div class="err">${dayIss.map(q=>esc(q.t)).join('<br>')}</div>`:''}${body}`;
+  wireGo();
+}
+function nowCard(x,ps,m){const inP=ps.filter(p=>p.s<=m&&p.e>m),next=ps.find(p=>p.s>m);
+  const working=x.present.filter(id=>mins(E(id).entrada)<=m&&mins(E(id).saida)>m&&!inP.some(p=>p.sai.includes(id)));
+  if(m<mins(S.loja.abre))return`<p>A loja abre às <b>${S.loja.abre}</b>. Hoje trabalham ${esc(nm(x.present))}.</p>`;
+  if(m>=mins(S.loja.fecha))return`<p>A loja já fechou. Amanhã: veja o próximo dia.</p>`;
+  return`<ul class="list"><li><span class="tm">Na loja</span><span>${esc(nm(working))}</span></li>${inP.map(p=>`<li><span class="tm">${p.lab}</span><span>${esc(nm(p.sai))} até ${p.end}</span></li>`).join('')}${next?`<li><span class="tm">Próxima</span><span>${p2(next)}</span></li>`:''}</ul>`}
+const p2=p=>`${p.t}: ${p.lab==='Café'?'café da tarde':'almoço'} de ${esc(nm(p.sai))}`;
+function rSemana(up){
+  $('nav').innerHTML=`<button class="btn ico" id="wp" aria-label="Semana anterior">‹</button><span class="wk">${dm(cur)} a ${dm(add(cur,5))}</span><button class="btn ico" id="wn" aria-label="Próxima semana">›</button>`;
+  $('wp').onclick=()=>{cur=add(cur,-7);edit=null;render()};$('wn').onclick=()=>{cur=add(cur,7);edit=null;render()};
+  const w=week(cur),iss=issues(w),notes=[];
+  if(w.before)notes.push('O rodízio começa em '+dmy(P(S.inicio))+'.');
+  S.equipe.forEach(e=>{const o=w.off[e.id];if(o.moved)notes.push(`${esc(e.nome)}: folga de ${DL[o.base]} passou para ${DL[o.idx]} por causa do feriado.`);if(o.troca)notes.push(`${esc(e.nome)}: troca de folga nesta semana (${DL[o.auto]} → ${DL[o.idx]}).`)});
+  const head=w.days.map(x=>`<th><button data-go="${iso(x.d)}">${DN[x.i]}<span class="d">${x.d.getDate()}</span></button>${x.hol?`<span class="htag lg">${esc(x.hol.n)}</span>`:''}</th>`).join('');
+  const rows=S.equipe.map(e=>`<tr><td class="who"><span class="dot" style="background:${col(e.id)};display:inline-block;margin-right:6px"></span>${esc(e.nome)}</td>${w.days.map(x=>{const c=cell(w,e,x),can=!x.closed&&EDIT;const inner=`<span class="lg">${esc(c[1])}${c[3]?`<span class="mv">${esc(c[3])}</span>`:''}</span><span class="sh">${esc(c[2])}</span>`;return`<td>${can?`<button class="pill ${c[0]}" data-e="${e.id}" aria-label="${esc(e.nome)} ${DN[x.i]}: ${esc(c[1])}. Trocar folga">${inner}</button>`:`<span class="pill ${c[0]}">${inner}</span>`}</td>`}).join('')}</tr>`).join('');
+  const tot=`<tr class="tot"><td>Na loja</td>${w.days.map(x=>`<td class="${!x.closed&&x.present.length<=S.loja.minimo?'warn':''}">${x.closed?'—':x.present.length}</td>`).join('')}</tr>`;
+  let ed='';if(edit){const e=E(edit),o=w.off[edit];
+    ed=`<div class="panel" style="margin-top:16px;border:2px solid ${col(edit)}"><h2>Trocar folga de ${esc(e.nome)}</h2><p class="small" style="margin:0">Semana de ${dm(cur)}. Pelo rodízio a folga seria ${DL[o.auto]}. A troca vale só para esta semana.</p>
+    <div class="days">${w.days.slice(0,6).map(d=>`<button class="btn${o.idx===d.i?' on':''}" data-to="${d.i}" ${d.closed?'disabled':''}>${DN[d.i]} ${dm(d.d)}</button>`).join('')}</div>
+    <div class="nav">${o.troca?'<button class="btn" id="auto">Voltar ao automático</button>':''}<button class="btn" id="fechar">Fechar</button></div>${msg?`<p class="err" style="margin:12px 0 0">${msg}</p>`:''}</div>`}
+  const sum=S.equipe.map(e=>{const n=w.days.filter(x=>!x.closed&&w.off[e.id].idx!==x.i&&!x.aus[e.id]).length;return`<tr><td><span class="dot" style="background:${col(e.id)};display:inline-block;margin-right:6px"></span>${esc(e.nome)}</td><td>${DN[w.off[e.id].idx]} + Dom</td><td class="num">${n} dias</td><td class="num">${hrs(n*daily(e))}</td></tr>`}).join('');
+  const hols=w.days.filter(x=>x.hol).map(x=>`${dm(x.d)} ${esc(x.hol.n)}`).join(', ');
+  $('view').innerHTML=`${alertsBox(up)}<p class="big">Semana ${w.r} do rodízio</p><p class="sub" style="margin:4px 0 16px">${EDIT?'Toque num dia de um funcionário para trocar a folga. ':''}Toque na data para ver o dia.</p>
+  ${iss.length?`<div class="err">${iss.map(q=>esc(q.t)).join('<br>')}</div>`:''}${notes.length?`<p class="note">${notes.join('<br>')}</p>`:''}
+  <div class="scroll board"><table><thead><tr><th></th>${head}</tr></thead><tbody>${rows}${tot}</tbody></table></div>
+  <p class="small sh" style="margin:6px 0 0">✓ trabalha · F folga · Fer feriado</p>${ed}
+  <div class="grid2"><div class="panel"><h2>Horas da semana</h2><div class="scroll"><table class="lst"><thead><tr><th>Quem</th><th>Folgas</th><th class="num">Trabalha</th><th class="num">Horas</th></tr></thead><tbody>${sum}</tbody></table></div></div>
+  <div class="panel"><h2>Feriados</h2><p style="margin:0">${hols||'Sem feriado nesta semana.'}</p><p class="small" style="margin:8px 0 0">O feriado é descanso pago, além das duas folgas.</p></div></div>`;
+  wireGo();
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{edit=b.dataset.e;msg='';render()});
+  document.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>trySwap(+b.dataset.to));
+  if($('auto'))$('auto').onclick=()=>{delete S.trocas[iso(cur)+'|'+edit];msg='';mark(`Troca desfeita: ${E(edit).nome}, semana ${dm(cur)}`)};
+  if($('fechar'))$('fechar').onclick=()=>{edit=null;msg='';render()};
+}
+function trySwap(to){const key=iso(cur)+'|'+edit,prev=S.trocas[key],w0=week(cur);
+  if(w0.off[edit].auto===to)delete S.trocas[key];else S.trocas[key]=to;
+  const errs=issues(week(cur)).filter(q=>q.lv==='e');
+  if(errs.length){if(prev==null)delete S.trocas[key];else S.trocas[key]=prev;msg='Troca bloqueada: '+errs.map(q=>esc(q.t)).join('; ');render();return}
+  msg='';mark(`Troca: ${E(edit).nome} folga ${DL[to]} ${dm(add(cur,to))} (semana ${dm(cur)})`);}
+function monthRows(){const y=mcur.getFullYear(),m=mcur.getMonth(),n=new Date(y,m+1,0).getDate(),rows=[],wk={};
+  for(let i=1;i<=n;i++){const d=new Date(y,m,i,12),mo=iso(monOf(d));const w=wk[mo]||(wk[mo]=week(monOf(d)));rows.push({d,x:w.days[(d.getDay()+6)%7],w})}return rows}
+function rMes(){
+  $('nav').innerHTML=`<button class="btn ico" id="mp" aria-label="Mês anterior">‹</button><span class="wk">${MN[mcur.getMonth()]} ${mcur.getFullYear()}</span><button class="btn ico" id="mn" aria-label="Próximo mês">›</button>`;
+  $('mp').onclick=()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()-1,1,12);render()};$('mn').onclick=()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()+1,1,12);render()};
+  const R=monthRows();
+  const tr=R.map(({d,x,w})=>{const cls=[x.i===6?'sun':'',x.hol?'hol':'',iso(d)===iso(today)?'today':''].join(' ');
+    const f=x.closed?'—':[...x.off.map(id=>esc(E(id).nome)+(w.off[id].troca?' (troca)':w.off[id].moved?' (feriado)':'')),...Object.values(x.aus).map(a=>esc(E(a.e).nome)+' ('+esc(a.tipo.toLowerCase())+')')].join(', ')||'Ninguém';
+    return`<tr class="${cls}"><td class="num"><button class="link" data-go="${iso(d)}">${dm(d)}</button></td><td>${DN[x.i]}</td><td>${x.hol?esc(x.hol.n)+(x.hol.abre?' · aberta':''):x.i===6?'Fechado':''}</td><td>${f}</td><td class="num">${x.closed?'—':x.present.length}</td></tr>`}).join('');
+  const tot=S.equipe.map(e=>{const n=R.filter(({x,w})=>!x.closed&&w.off[e.id].idx!==x.i&&!x.aus[e.id]).length;return`${esc(e.nome)} ${n} dias`}).join(' · ');
+  $('view').innerHTML=`<p class="big" style="margin-bottom:14px">Folgas de ${MN[mcur.getMonth()]}</p><div class="scroll"><table class="lst"><thead><tr><th class="num">Data</th><th>Dia</th><th>Feriado</th><th>Folga / ausência</th><th class="num">Na loja</th></tr></thead><tbody>${tr}</tbody></table></div><p class="small">Dias trabalhados no mês: ${tot}.</p><div class="nav"><button class="btn" id="csv">Baixar mês para Excel (.csv)</button><span class="small" id="csvmsg"></span></div>`;
+  wireGo();
+  $('csv').onclick=async()=>{const L=[['Data','Dia','Feriado',...S.equipe.map(e=>e.nome),'Na loja']];
+    R.forEach(({d,x,w})=>L.push([dmy(d),DL[x.i],x.hol?x.hol.n:'',...S.equipe.map(e=>cell(w,e,x)[1]),x.closed?'':x.present.length]));
+    const csv='﻿'+L.map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`escala-${MN[mcur.getMonth()]}-${mcur.getFullYear()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+}
+function rPessoas(){
+  if(!E(pid))pid=S.equipe[0]&&S.equipe[0].id;const e=E(pid);if(!e){$('view').innerHTML='<p>Cadastre um funcionário em Ajustes.</p>';return}
+  let m=firstMon();const rows=[];
+  for(let i=0;i<12;i++){const w=week(m),o=w.off[pid],fd=add(m,o.idx);const aus=w.days.filter(x=>x.aus[pid]).map(x=>`${dm(x.d)} ${x.aus[pid].tipo}`);const n=w.days.filter(x=>!x.closed&&o.idx!==x.i&&!x.aus[pid]).length;const hol=w.days.filter(x=>x.hol&&!x.hol.abre).map(x=>dm(x.d)+' '+x.hol.n);
+    rows.push(`<tr><td class="num">${dm(m)}–${dm(add(m,5))}</td><td><b>${DN[o.idx]} ${dm(fd)}</b>${o.troca?' <span class="small">(troca)</span>':o.moved?' <span class="small">(feriado)</span>':''}</td><td>${esc([...hol,...aus].join(', '))}</td><td class="num">${hrs(n*daily(e))}</td></tr>`);m=add(m,7)}
+  const list=[...S.ausencias].sort((a,b)=>a.de<b.de?-1:1);
+  $('view').innerHTML=`<div class="people">${S.equipe.map(x=>`<button aria-pressed="${x.id===pid}" data-p="${x.id}"><span class="dot" style="background:${col(x.id)};width:14px;height:14px"></span>${esc(x.nome)}</button>`).join('')}</div>
+  <p class="big">${esc(e.nome)}</p><p class="sub" style="margin:4px 0 16px">${esc(e.entrada)} às ${esc(e.saida)} · almoço de ${hrs(S.almocoMin)} e café de ${S.cafeMin} min (horários na aba Dia) · domingo sempre de folga</p>
+  <div class="scroll"><table class="lst"><thead><tr><th class="num">Semana</th><th>Folga</th><th>Feriado / ausência</th><th class="num">Horas</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+  <div class="sec"><h2>Férias, atestados e faltas</h2><form id="af" class="form" ${EDIT?'':'hidden'}><div><label for="ae">Funcionário</label><select id="ae">${S.equipe.map(x=>`<option value="${x.id}" ${x.id===pid?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></div><div><label for="at">Tipo</label><select id="at">${TIPOS.map(t=>`<option>${t}</option>`).join('')}</select></div><div><label for="ad">De</label><input id="ad" type="date" required></div><div><label for="aa">Até</label><input id="aa" type="date" required></div><div><label for="ao">Observação</label><input id="ao" placeholder="Opcional"></div><div><button class="btn pri" type="submit">Adicionar</button></div></form>
+  ${msg?`<p class="err" style="margin-top:12px">${msg}</p>`:''}
+  <div class="scroll" style="margin-top:14px"><table class="lst"><thead><tr><th>Quem</th><th>Tipo</th><th class="num">De</th><th class="num">Até</th><th>Obs.</th><th></th></tr></thead><tbody>${list.length?list.map(a=>`<tr><td>${esc(E(a.e)?E(a.e).nome:'?')}</td><td>${esc(a.tipo)}</td><td class="num">${dm(P(a.de))}</td><td class="num">${dm(P(a.ate))}</td><td>${esc(a.obs)}</td><td>${EDIT?`<button class="x" data-rm="${a.id}">Remover</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="small">Nenhuma ausência cadastrada.</td></tr>'}</tbody></table></div></div>`;
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pid=b.dataset.p;render()});
+  $('af').onsubmit=ev=>{ev.preventDefault();const de=$('ad').value,ate=$('aa').value;if(!de||!ate)return;if(ate<de){msg='A data final é antes da inicial.';render();return}
+    const a={id:uid('a'),e:$('ae').value,tipo:$('at').value,de,ate,obs:$('ao').value.trim()};S.ausencias.push(a);msg='';mark(`${a.tipo}: ${E(a.e).nome} de ${dm(P(de))} a ${dm(P(ate))}`)};
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const a=S.ausencias.find(x=>x.id===b.dataset.rm);S.ausencias=S.ausencias.filter(x=>x.id!==b.dataset.rm);mark(`Ausência removida: ${E(a.e)?E(a.e).nome:'?'} (${a.tipo})`)});
+}
+function rAj(){
+  const emp=S.equipe.map((e,k)=>`<div class="emp"><div class="nm"><label for="n_${e.id}"><span class="dot" style="background:${col(e.id)};display:inline-block;margin-right:6px"></span>Nome</label><input id="n_${e.id}" data-id="${e.id}" data-f="nome" value="${esc(e.nome)}"></div>${[['entrada','Entrada'],['saida','Saída']].map(([f,l])=>`<div><label for="${f}_${e.id}">${l}</label><input id="${f}_${e.id}" type="time" data-id="${e.id}" data-f="${f}" value="${esc(e[f])}"></div>`).join('')}<div class="nav"><button class="btn ico" data-mv="${e.id}" data-dir="-1" aria-label="Subir ${esc(e.nome)} no rodízio" ${k===0?'disabled':''}>↑</button><button class="btn ico" data-mv="${e.id}" data-dir="1" aria-label="Descer ${esc(e.nome)} no rodízio" ${k===S.equipe.length-1?'disabled':''}>↓</button><button class="x" data-del="${e.id}" ${S.equipe.length<2?'disabled':''}>Remover</button></div></div>`).join('');
+  const chk=S.equipe.map(e=>{const d=daily(e),wk=d*5;return`<li><span class="tm">${esc(e.nome)}</span><span>${hrs(d)} por dia, ${hrs(wk)} por semana · <span class="${wk<=42*60?'okc':'warn'}">${wk<=40*60?'✓ dentro dos limites de 2026 e 2027':wk<=42*60?'✓ ok até 15/12/2027; depois o limite é 40h':'✗ acima de 42h'}</span></span></li>`}).join('');
+  const fl=[...S.feriados].sort((a,b)=>a.d<b.d?-1:1);
+  const log=[...S.log].reverse().slice(0,25);
+  $('view').innerHTML=`<p class="big" style="margin-bottom:18px">Ajustes</p>${loginBox()}<fieldset ${EDIT?'':'disabled'} style="border:0;padding:0;margin:0;min-width:0"><h2>Loja</h2><div class="form"><div><label for="la">Abre</label><input id="la" type="time" value="${esc(S.loja.abre)}"></div><div><label for="lf">Fecha</label><input id="lf" type="time" value="${esc(S.loja.fecha)}"></div><div><label for="lm">Mínimo de pessoas na loja</label><input id="lm" type="number" min="1" max="10" value="${S.loja.minimo}"></div><div><label for="ini">Início do rodízio</label><input id="ini" type="date" value="${esc(S.inicio)}"></div></div>
+  <div class="sec"><h2>Pausas</h2><div class="form"><div><label for="pa">Almoço começa às</label><input id="pa" type="time" value="${esc(S.pausa.almoco)}"></div><div><label for="am">Almoço (min)</label><input id="am" type="number" min="60" max="120" value="${S.almocoMin}"></div><div><label for="pc">Café começa às</label><input id="pc" type="time" value="${esc(S.pausa.cafe)}"></div><div><label for="cm">Café (min)</label><input id="cm" type="number" min="10" max="60" value="${S.cafeMin}"></div><div><label for="ps">Saem juntos (máx.)</label><input id="ps" type="number" min="1" max="5" value="${S.pausa.saem}"></div><div><label for="pf">Ficam na loja (mín.)</label><input id="pf" type="number" min="1" max="5" value="${S.pausa.ficam}"></div></div>
+  <p class="small" style="margin:8px 0 0">As pausas de cada dia são montadas sozinhas: quem entra mais cedo almoça primeiro, e o café começa depois do último almoço.</p></div>
+  <div class="sec"><h2>Funcionários e ordem do rodízio</h2><p class="small" style="margin:0 0 6px">A ordem define as folgas: na semana 1 do rodízio, o 1º folga segunda, o 2º terça, o 3º quarta e o 4º quinta. A cada semana todos andam um dia, e a folga de segunda passa de um para outro. Use ↑ ↓ para mudar quem começa.</p>${emp}<div class="nav" style="margin-top:12px"><button class="btn" id="addE">+ Adicionar funcionário</button></div></div>
+  <div class="sec"><h2>Feriados</h2><div class="scroll"><table class="lst"><thead><tr><th class="num">Data</th><th>Dia</th><th>Feriado</th><th>Tipo</th><th>Loja abre?</th><th></th></tr></thead><tbody>${fl.map(f=>{const d=P(f.d);return`<tr><td class="num">${dmy(d)}</td><td>${DN[(d.getDay()+6)%7]}</td><td>${esc(f.n)}</td><td>${esc(f.t)}</td><td><input type="checkbox" data-ab="${esc(f.d)}" ${f.abre?'checked':''} aria-label="Loja abre em ${esc(f.n)}"></td><td><button class="x" data-d="${esc(f.d)}">Remover</button></td></tr>`}).join('')}</tbody></table></div>
+  <form id="ff" class="form" style="margin-top:14px"><div><label for="fd">Data</label><input id="fd" type="date" required></div><div><label for="fn">Nome</label><input id="fn" required placeholder="Ex.: Inventário"></div><div><label for="ft">Tipo</label><select id="ft"><option>Nacional</option><option>Estadual (RJ)</option><option>Municipal</option><option>Loja fechada</option></select></div><div><button class="btn pri" type="submit">Adicionar</button></div></form>
+  <p class="small">Fontes: feriados de 2027 do estado do RJ (terça de Carnaval pela Lei estadual 5.243/2008) e calendário municipal de Angra dos Reis (6/1 e 8/12). Abrir em feriado exige Termo de Adesão no sindicato, conforme a CCT do comércio de Angra.</p></div>
+  <div class="grid2"><div class="panel"><h2>Conferência da jornada</h2><ul class="list">${chk}</ul><p class="small" style="margin:8px 0 0">Almoço entre 1h e 2h (CLT, art. 71). O café conta como hora trabalhada.</p></div>
+  <div class="panel"><h2>Histórico de alterações</h2>${log.length?`<ul class="list">${log.map(l=>`<li><span class="small">${esc(new Date(l.ts).toLocaleDateString('pt-BR'))}</span><span>${esc(l.txt)}${l.by&&!/^(user_|u_)/.test(l.by)?`<br><span class="small">por ${esc(l.by)}</span>`:''}</span></li>`).join('')}</ul>`:'<p class="small">Nenhuma alteração salva ainda.</p>'}</div></div></fieldset>`;
+  wireLogin();
+  document.querySelectorAll('.emp input').forEach(i=>i.onchange=()=>{const e=E(i.dataset.id),v=i.value.trim();if(!v)return render();const old=e[i.dataset.f];e[i.dataset.f]=v;mark(`${old} → ${v} (${i.dataset.f==='nome'?'nome':e.nome+', '+i.dataset.f})`)});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const e=E(b.dataset.del);S.equipe=S.equipe.filter(x=>x.id!==e.id);S.ausencias=S.ausencias.filter(a=>a.e!==e.id);Object.keys(S.trocas).forEach(k=>{if(k.endsWith('|'+e.id))delete S.trocas[k]});mark(`Funcionário removido: ${e.nome}`)});
+  document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const i=S.equipe.findIndex(e=>e.id===b.dataset.mv),j=i+(+b.dataset.dir);if(j<0||j>=S.equipe.length)return;S.equipe.forEach((e,k)=>{if(e.cor==null)e.cor=k%6});[S.equipe[i],S.equipe[j]]=[S.equipe[j],S.equipe[i]];mark('Ordem do rodízio: '+S.equipe.map(e=>e.nome).join(', '))});
+  $('addE').onclick=()=>{const b=S.equipe[S.equipe.length-1]||{entrada:'09:00',saida:'18:00'};S.equipe.push({id:uid('e'),nome:'Novo funcionário',entrada:b.entrada,saida:b.saida,cor:S.equipe.length%6});mark('Funcionário adicionado')};
+  const num=(id,k,lo,hi,lab)=>$(id).onchange=ev=>{const v=Math.min(hi,Math.max(lo,Math.round(+ev.target.value)||lo));k(v);mark(lab+': '+v)};
+  num('lm',v=>S.loja.minimo=v,1,10,'Mínimo na loja');num('am',v=>S.almocoMin=v,60,120,'Almoço (min)');num('cm',v=>S.cafeMin=v,10,60,'Café (min)');num('ps',v=>S.pausa.saem=v,1,5,'Saem juntos');num('pf',v=>S.pausa.ficam=v,1,5,'Ficam na loja');
+  const tm=(id,set,lab)=>$(id).onchange=ev=>{if(ev.target.value){set(ev.target.value);mark(lab+': '+ev.target.value)}};
+  tm('la',v=>S.loja.abre=v,'Loja abre');tm('lf',v=>S.loja.fecha=v,'Loja fecha');tm('pa',v=>S.pausa.almoco=v,'Almoço começa');tm('pc',v=>S.pausa.cafe=v,'Café começa');
+  $('ini').onchange=ev=>{if(ev.target.value){S.inicio=iso(monOf(P(ev.target.value)));mark('Início do rodízio: '+dmy(P(S.inicio)))}};
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const f=S.feriados.find(x=>x.d===b.dataset.d);S.feriados=S.feriados.filter(x=>x.d!==b.dataset.d);mark(`Feriado removido: ${dm(P(f.d))} ${f.n}`)});
+  document.querySelectorAll('[data-ab]').forEach(c=>c.onchange=()=>{const f=S.feriados.find(x=>x.d===c.dataset.ab);if(c.checked)f.abre=true;else delete f.abre;mark(`${dm(P(f.d))} ${f.n}: loja ${c.checked?'abre':'fechada'}`)});
+  $('ff').onsubmit=ev=>{ev.preventDefault();const d=$('fd').value,n=$('fn').value.trim();if(!d||!n)return;S.feriados=S.feriados.filter(f=>f.d!==d).concat([{d,n,t:$('ft').value}]);mark(`Feriado adicionado: ${dm(P(d))} ${n}`)};
+}
+function loginBox(){return EDIT?`<div class="okbox" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>✓ Modo de edição ativo${NOME?' · '+esc(NOME):''}</span><button class="btn" id="sair">Sair do modo de edição</button></div>`
+  :`<div class="panel" style="margin-bottom:24px"><h2>Entrar para editar</h2><p class="small" style="margin:0 0 10px">Para trocar folgas, cadastrar férias ou mudar horários, use a chave de edição da loja. Sem a chave, a escala fica só para consulta.</p><form id="lg" class="form"><div><label for="lgn">Seu nome</label><input id="lgn" value="${esc(NOME)}" placeholder="Ex.: Gerente" autocomplete="name"></div><div><label for="lgk">Chave de edição</label><input id="lgk" type="password" autocomplete="off" required></div><div><button class="btn pri" type="submit">Entrar</button></div></form><p class="small" id="lgm" style="margin:8px 0 0"></p></div>`}
+function wireLogin(){if($('sair'))$('sair').onclick=()=>{KEY=null;EDIT=false;try{localStorage.removeItem('escala-chave')}catch(e){}render()};
+  if($('lg'))$('lg').onsubmit=async ev=>{ev.preventDefault();const k=$('lgk').value.trim(),n=$('lgn').value.trim();$('lgm').textContent='Conferindo…';
+    const ok=await checkKey(k);if(!ok){$('lgm').textContent='Chave inválida ou sem permissão para editar.';return}
+    KEY=k;NOME=n;EDIT=true;try{localStorage.setItem('escala-chave',k);localStorage.setItem('escala-nome',n)}catch(e){}render()}}
+async function checkKey(k){try{const r=await fetch('https://api.github.com/repos/'+REPO,{cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+k}});if(!r.ok)return false;const j=await r.json();return!!(j.permissions&&j.permissions.push)}catch(e){return false}}
+function rBar(){const d=dirty(),b=$('bar');b.hidden=!d;if(!d)return;
+  b.innerHTML=!EDIT?`<span class="small">Só consulta: para salvar, entre com a chave em Ajustes.</span><button class="btn" id="undo">Desfazer</button>`:`<span class="small" id="msg">${pend.length} alteraç${pend.length===1?'ão':'ões'} não salva${pend.length===1?'':'s'}</span><button class="btn" id="undo">Desfazer</button><button class="btn pri" id="save">Salvar para todos</button>`;
+  $('undo').onclick=()=>{S=clone(saved);pend=[];edit=null;msg='';render()};if($('save'))$('save').onclick=publish}
+async function publish(){if(saving)return;saving=true;$('save').disabled=true;$('msg').textContent='Salvando…';
+  try{const r=await gh(API+'?ref=main&t='+Date.now(),{auth:true});
+    if(r.status===401){KEY=null;EDIT=false;try{localStorage.removeItem('escala-chave')}catch(e){}saving=false;render();flash('A chave de edição não vale mais. Entre de novo em Ajustes.');return}
+    let cur=null;if(r.ok){const j=await r.json();sha=j.sha;cur=norm(JSON.parse(b64dec(j.content)))}
+    if(cur&&JSON.stringify(cur)!==JSON.stringify(saved)){saving=false;saved=cur;$('msg').textContent='Outra pessoa salvou antes. Toque em Desfazer e refaça a alteração na versão nova.';return}
+    const ts=Date.now(),out=clone(S);pend.forEach(t=>out.log.push({ts,by:NOME||'',txt:t}));out.log=out.log.slice(-200);
+    const body={message:('Escala: '+(pend.join('; ')||'atualização')).slice(0,180),content:b64enc(JSON.stringify(out,null,1)+'\n'),branch:'main'};if(sha)body.sha=sha;
+    const p=await gh(API,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!p.ok)throw new Error(p.status);const pj=await p.json();sha=pj.content&&pj.content.sha;
+    saved=out;S=clone(out);pend=[];saving=false;render();flash('Salvo para todos ✓')}
+  catch(e){saving=false;if($('msg')){$('msg').textContent='Não deu para salvar agora. Confira a internet e tente de novo.';$('save').disabled=false}}}
+function flash(t){const b=$('bar');b.hidden=false;b.innerHTML=`<span>${esc(t)}</span>`;setTimeout(()=>{if(!dirty())b.hidden=true},3000)}
+function norm(d){if(!d.pausa)d.pausa={almoco:'12:00',cafe:'16:00',saem:2,ficam:2};d.trocas=d.trocas||{};d.ausencias=d.ausencias||[];d.log=d.log||[];return d}
+async function load(){
+  try{const r=await gh(API+'?ref=main&t='+Date.now(),{auth:!!KEY});if(r.ok){const j=await r.json();sha=j.sha;return norm(JSON.parse(b64dec(j.content)))}}catch(e){}
+  try{const r=await fetch('escala.json?t='+Date.now(),{cache:'no-store'});if(r.ok)return norm(await r.json())}catch(e){}
+  return null}
+(async()=>{$('view').innerHTML='<p class="small">Carregando a escala…</p>';
+  const d=await load();if(!d){$('view').innerHTML='<div class="err">Não foi possível carregar a escala. Confira a internet e recarregue a página.</div>';return}
+  saved=d;S=clone(d);initDates();
+  if(KEY){EDIT=await checkKey(KEY);if(!EDIT){KEY=null;try{localStorage.removeItem('escala-chave')}catch(e){}}}
+  render()})();
+}
+</script>
+</body>
+</html>

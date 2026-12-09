@@ -1,0 +1,132 @@
+{
+ "v": 3,
+ "loja": {
+  "abre": "09:00",
+  "fecha": "19:00",
+  "minimo": 2
+ },
+ "inicio": "2026-12-14",
+ "almocoMin": 90,
+ "cafeMin": 30,
+ "pausa": {
+  "almoco": "12:00",
+  "cafe": "16:00",
+  "saem": 2,
+  "ficam": 2
+ },
+ "equipe": [
+  {
+   "id": "e1",
+   "nome": "Bruna",
+   "entrada": "09:00",
+   "saida": "18:30",
+   "cor": 0
+  },
+  {
+   "id": "e2",
+   "nome": "Jennifer",
+   "entrada": "09:00",
+   "saida": "18:30",
+   "cor": 1
+  },
+  {
+   "id": "e3",
+   "nome": "André",
+   "entrada": "09:30",
+   "saida": "19:00",
+   "cor": 2
+  },
+  {
+   "id": "e4",
+   "nome": "Ellen",
+   "entrada": "09:30",
+   "saida": "19:00",
+   "cor": 3
+  }
+ ],
+ "feriados": [
+  {
+   "d": "2026-12-25",
+   "n": "Natal",
+   "t": "Nacional"
+  },
+  {
+   "d": "2027-01-01",
+   "n": "Ano-Novo",
+   "t": "Nacional"
+  },
+  {
+   "d": "2027-01-06",
+   "n": "Aniversário de Angra dos Reis",
+   "t": "Municipal"
+  },
+  {
+   "d": "2027-02-09",
+   "n": "Terça de Carnaval",
+   "t": "Estadual (RJ)"
+  },
+  {
+   "d": "2027-03-26",
+   "n": "Sexta-feira Santa",
+   "t": "Nacional"
+  },
+  {
+   "d": "2027-04-21",
+   "n": "Tiradentes",
+   "t": "Nacional"
+  },
+  {
+   "d": "2027-04-23",
+   "n": "São Jorge",
+   "t": "Estadual (RJ)"
+  },
+  {
+   "d": "2027-05-01",
+   "n": "Dia do Trabalho",
+   "t": "Nacional"
+  },
+  {
+   "d": "2027-05-27",
+   "n": "Corpus Christi",
+   "t": "Estadual (RJ)"
+  },
+  {
+   "d": "2027-09-07",
+   "n": "Independência",
+   "t": "Nacional"
+  },
+  {
+   "d": "2027-10-12",
+   "n": "N. Sra. Aparecida",
+   "t": "Nacional"
+  },
+  {
+   "d": "2027-11-02",
+   "n": "Finados",
+   "t": "Nacional"
+  },
+  {
+   "d": "2027-11-15",
+   "n": "Proclamação da República",
+   "t": "Nacional"
+  },
+  {
+   "d": "2027-11-20",
+   "n": "Consciência Negra",
+   "t": "Nacional"
+  },
+  {
+   "d": "2027-12-08",
+   "n": "N. Sra. da Conceição (padroeira)",
+   "t": "Municipal"
+  },
+  {
+   "d": "2027-12-25",
+   "n": "Natal",
+   "t": "Nacional"
+  }
+ ],
+ "trocas": {},
+ "ausencias": [],
+ "log": []
+}
