@@ -2,7 +2,7 @@
  "v": 3,
  "loja": {
   "abre": "09:00",
-  "fecha": "19:00",
+  "fecha": "18:30",
   "minimo": 2,
   "minFecha": 2,
   "sabFecha": "18:00"
@@ -34,22 +34,22 @@
   {
    "id": "e3",
    "nome": "André",
-   "entrada": "09:30",
-   "saida": "19:00",
+   "entrada": "09:00",
+   "saida": "18:30",
    "cor": 2
   },
   {
    "id": "e4",
    "nome": "Ellen",
-   "entrada": "09:30",
-   "saida": "19:00",
+   "entrada": "09:00",
+   "saida": "18:30",
    "cor": 3
   },
   {
    "id": "e5",
    "nome": "João",
-   "entrada": "09:30",
-   "saida": "19:00",
+   "entrada": "09:00",
+   "saida": "18:30",
    "cor": 4
   }
  ],
@@ -177,6 +177,11 @@
    "ts": 1796921616779,
    "by": "Anthony",
    "txt": "Almoço de 1h30 para todos: Bruna e Jennifer 09:00–18:30; André, Ellen e João 09:30–19:00"
+  },
+  {
+   "ts": 1796921731558,
+   "by": "Anthony",
+   "txt": "Loja fecha às 18:30 de segunda a sexta; todos 09:00–18:30 com almoço de 1h30"
   }
  ]
 }
