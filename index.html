@@ -320,7 +320,7 @@ function rSemana(up){
   ${iss.length?`<div class="err">${iss.map(q=>esc(q.t)).join('<br>')}</div>`:''}${notes.length?`<p class="note">${notes.join('<br>')}</p>`:''}
   <div class="scroll board"><table><thead><tr><th></th>${head}</tr></thead><tbody>${rows}${tot}</tbody></table></div>
   <p class="small sh" style="margin:6px 0 0">✓ trabalha · F folga · Fer feriado</p>${ed}
-  <div class="grid2"><div class="panel"><h2>Horas da semana</h2><div class="scroll"><table class="lst"><thead><tr><th>Quem</th><th>Folgas</th><th class="num">Trabalha</th><th class="num">Horas</th></tr></thead><tbody>${sum}</tbody></table></div>${S.equipe.some(extraDia)?`<p class="small" style="margin:8px 0 0">De segunda a sexta são 8h30 por dia, compensadas no sábado, que é mais curto. A semana fecha em até 42h, sem hora extra. Para isso, cada funcionário assina o acordo de compensação de horas.</p>`:''}</div>
+  <div class="grid2"><div class="panel"><h2>Horas da semana</h2><div class="scroll"><table class="lst"><thead><tr><th>Quem</th><th>Folgas</th><th class="num">Trabalha</th><th class="num">Horas</th></tr></thead><tbody>${sum}</tbody></table></div>${S.equipe.some(extraDia)?`<p class="small" style="margin:8px 0 0">De segunda a sexta são 8h30 por dia, compensadas no sábado, que é mais curto. A semana fica em 41h30, abaixo de 42h, sem hora extra. Para isso, cada funcionário assina o acordo de compensação de horas.</p>`:''}</div>
   <div class="panel"><h2>Feriados</h2><p style="margin:0">${hols||'Sem feriado nesta semana.'}</p><p class="small" style="margin:8px 0 0">O feriado é descanso pago, além das duas folgas.</p></div></div>`;
   wireGo();
   document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{edit=b.dataset.e;msg='';render()});
