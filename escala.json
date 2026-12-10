@@ -187,6 +187,18 @@
    "ts": 1796922166383,
    "by": "Anthony",
    "txt": "Seg a sex: todos 09:00–19:00, almoço de 1h30 (6 min de hora extra por dia). Sáb: todos 09:00–18:00"
+  },
+  {
+   "ts": 1796922319504,
+   "by": "Anthony",
+   "txt": "Senha dos Ajustes criada"
   }
- ]
+ ],
+ "cofre": {
+  "v": 1,
+  "it": 600000,
+  "salt": "UY6u9kkTelN5ma2S0ey7TA==",
+  "iv": "PDd1Cim3vwLANAxG",
+  "ct": "jyY+TGs2wUL9K+cp7effuRu9rF43IoEdrFzr3LEru4vjP48mOO8AYj1WPI06zUWdrWUYTvRsKsjMQz5sNY0ECmJyNogfUOLyrbXt3suiRg1kDvPUaiMxbix5l1G087p5y5S9t3FZn9Guam6atw=="
+ }
 }
