@@ -22,34 +22,34 @@
    "id": "e1",
    "nome": "Bruna",
    "entrada": "09:00",
-   "saida": "18:54",
+   "saida": "19:00",
    "cor": 0
   },
   {
    "id": "e2",
    "nome": "Jennifer",
    "entrada": "09:00",
-   "saida": "18:54",
+   "saida": "19:00",
    "cor": 1
   },
   {
    "id": "e3",
    "nome": "André",
-   "entrada": "09:06",
+   "entrada": "09:00",
    "saida": "19:00",
    "cor": 2
   },
   {
    "id": "e4",
    "nome": "Ellen",
-   "entrada": "09:06",
+   "entrada": "09:00",
    "saida": "19:00",
    "cor": 3
   },
   {
    "id": "e5",
    "nome": "João",
-   "entrada": "09:06",
+   "entrada": "09:00",
    "saida": "19:00",
    "cor": 4
   }
@@ -198,6 +198,11 @@
    "ts": 1796922472451,
    "by": "Anthony",
    "txt": "Sem hora extra: Bruna e Jennifer 09:00–18:54; André, Ellen e João 09:06–19:00; almoço 1h30. Sáb: todos 09:00–18:00"
+  },
+  {
+   "ts": 1796922702349,
+   "by": "Anthony",
+   "txt": "Todos entram 09:00 e saem 19:00 (seg a sex), almoço 1h30 e café 30 min; sáb 09:00–18:00; compensação no sábado"
   }
  ],
  "cofre": {
