@@ -155,7 +155,8 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0;vertical-align:middle}
 const REPO='anthonyafif/escala-loja',API='https://api.github.com/repos/'+REPO+'/contents/escala.json';
 const clone=o=>JSON.parse(JSON.stringify(o));
 let saved=null,S=null,sha=null,pend=[],KEY=null,NOME='',EDIT=false,saving=false;
-try{KEY=localStorage.getItem('escala-chave');NOME=localStorage.getItem('escala-nome')||''}catch(e){}
+let setup=false,tries=0,waitUntil=0;
+try{KEY=sessionStorage.getItem('escala-chave');NOME=localStorage.getItem('escala-nome')||'';localStorage.removeItem('escala-chave')}catch(e){}
 const b64dec=c=>new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g,'')),ch=>ch.charCodeAt(0)));
 const b64enc=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const gh=(url,o={})=>fetch(url,{method:o.method||'GET',body:o.body,cache:'no-store',headers:{Accept:'application/vnd.github+json',...(o.auth&&KEY?{Authorization:'Bearer '+KEY}:{}),...(o.headers||{})}});
@@ -360,6 +361,7 @@ function rPessoas(){
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const a=S.ausencias.find(x=>x.id===b.dataset.rm);S.ausencias=S.ausencias.filter(x=>x.id!==b.dataset.rm);mark(`Ausência removida: ${E(a.e)?E(a.e).nome:'?'} (${a.tipo})`)});
 }
 function rAj(){
+  if(!EDIT){$('view').innerHTML=`<p class="big" style="margin-bottom:18px">Ajustes</p>${lockBox()}`;wireLogin();return}
   const emp=S.equipe.map((e,k)=>`<div class="emp"><div class="nm"><label for="n_${e.id}"><span class="dot" style="background:${col(e.id)};display:inline-block;margin-right:6px"></span>Nome</label><input id="n_${e.id}" data-id="${e.id}" data-f="nome" value="${esc(e.nome)}"></div>${[['entrada','Entrada'],['saida','Saída']].map(([f,l])=>`<div><label for="${f}_${e.id}">${l}</label><input id="${f}_${e.id}" type="time" data-id="${e.id}" data-f="${f}" value="${esc(e[f])}"></div>`).join('')}<div><label for="al_${e.id}">Almoço (min)</label><input id="al_${e.id}" type="number" min="60" max="120" step="15" data-id="${e.id}" data-f="almocoMin" value="${lunch(e)}"></div><div class="nav"><button class="btn ico" data-mv="${e.id}" data-dir="-1" aria-label="Subir ${esc(e.nome)} no rodízio" ${k===0?'disabled':''}>↑</button><button class="btn ico" data-mv="${e.id}" data-dir="1" aria-label="Descer ${esc(e.nome)} no rodízio" ${k===S.equipe.length-1?'disabled':''}>↓</button><button class="x" data-del="${e.id}" ${S.equipe.length<2?'disabled':''}>Remover</button></div></div>`).join('');
   const chk=S.equipe.map(e=>{const d=daily(e),wk=d*5;return`<li><span class="tm">${esc(e.nome)}</span><span>${hrs(d)} por dia, ${hrs(wk)} por semana · <span class="${wk<=42*60?'okc':'warn'}">${wk<=40*60?'✓ dentro dos limites de 2026 e 2027':wk<=42*60?'✓ ok até 15/12/2027; depois o limite é 40h':'✗ acima de 42h'}</span></span></li>`}).join('');
   const fl=[...S.feriados].sort((a,b)=>a.d<b.d?-1:1);
@@ -387,29 +389,56 @@ function rAj(){
   document.querySelectorAll('[data-ab]').forEach(c=>c.onchange=()=>{const f=S.feriados.find(x=>x.d===c.dataset.ab);if(c.checked)f.abre=true;else delete f.abre;mark(`${dm(P(f.d))} ${f.n}: loja ${c.checked?'abre':'fechada'}`)});
   $('ff').onsubmit=ev=>{ev.preventDefault();const d=$('fd').value,n=$('fn').value.trim();if(!d||!n)return;S.feriados=S.feriados.filter(f=>f.d!==d).concat([{d,n,t:$('ft').value}]);mark(`Feriado adicionado: ${dm(P(d))} ${n}`)};
 }
-function loginBox(){return EDIT?`<div class="okbox" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>✓ Modo de edição ativo${NOME?' · '+esc(NOME):''}</span><button class="btn" id="sair">Sair do modo de edição</button></div>`
-  :`<div class="panel" style="margin-bottom:24px"><h2>Entrar para editar</h2><p class="small" style="margin:0 0 10px">Para trocar folgas, cadastrar férias ou mudar horários, use a chave de edição da loja. Sem a chave, a escala fica só para consulta.</p><form id="lg" class="form"><div><label for="lgn">Seu nome</label><input id="lgn" value="${esc(NOME)}" placeholder="Ex.: Gerente" autocomplete="name"></div><div><label for="lgk">Chave de edição</label><input id="lgk" type="password" autocomplete="off" required></div><div><button class="btn pri" type="submit">Entrar</button></div></form><p class="small" id="lgm" style="margin:8px 0 0"></p></div>`}
-function wireLogin(){if($('sair'))$('sair').onclick=()=>{KEY=null;EDIT=false;try{localStorage.removeItem('escala-chave')}catch(e){}render()};
-  if($('lg'))$('lg').onsubmit=async ev=>{ev.preventDefault();const k=$('lgk').value.trim(),n=$('lgn').value.trim();$('lgm').textContent='Conferindo…';
-    const ok=await checkKey(k);if(!ok){$('lgm').textContent='Chave inválida ou sem permissão para editar.';return}
-    KEY=k;NOME=n;EDIT=true;try{localStorage.setItem('escala-chave',k);localStorage.setItem('escala-nome',n)}catch(e){}render()}}
+function loginBox(){return setup?lockBox():`<div class="okbox" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>🔓 Ajustes desbloqueados${NOME?' · '+esc(NOME):''}</span><span class="nav"><button class="btn" id="trocar">Trocar senha</button><button class="btn" id="sair">Bloquear</button></span></div>`}
+const pinIn=(id,lab)=>`<div><label for="${id}">${lab}</label><input id="${id}" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" autocomplete="off" required placeholder="••••••"></div>`;
+function lockBox(){const hasC=!!(saved&&saved.cofre);
+  if(hasC&&!setup)return`<div class="panel" style="max-width:560px"><h2>🔒 Ajustes protegidos</h2><p class="small" style="margin:0 0 10px">Digite a senha de 6 números para mudar horários, trocar folgas, lançar férias ou adicionar funcionários. Sem a senha, a escala fica só para consulta.</p><form id="pinf" class="form"><div><label for="lgn">Seu nome</label><input id="lgn" value="${esc(NOME)}" placeholder="Ex.: Gerente" autocomplete="name"></div>${pinIn('pin1','Senha')}<div><button class="btn pri" type="submit">Desbloquear</button></div></form><p class="small" id="lgm" style="margin:8px 0 0"></p><p class="small" style="margin:12px 0 0"><button class="link" id="cfg" type="button">Configurar senha de novo (precisa da chave do GitHub)</button></p></div>`;
+  return`<div class="panel" style="max-width:640px;margin-bottom:24px"><h2>${EDIT?'Trocar senha':'Criar a senha dos Ajustes'}</h2><p class="small" style="margin:0 0 10px">${EDIT?'Escolha a nova senha de 6 números.':'Feito uma vez só, pelo dono. Cole a chave do GitHub (começa com github_pat_) e escolha uma senha de 6 números. Depois, para editar, basta a senha.'}</p><form id="setf" class="form">${EDIT?'':`<div style="grid-column:1/-1"><label for="tok">Chave do GitHub</label><input id="tok" type="password" autocomplete="off" required></div><div><label for="lgn">Seu nome</label><input id="lgn" value="${esc(NOME)}" placeholder="Ex.: Anthony" autocomplete="name"></div>`}${pinIn('pin1','Senha (6 números)')}${pinIn('pin2','Repita a senha')}<div><button class="btn pri" type="submit">Salvar senha</button></div></form><p class="small" id="lgm" style="margin:8px 0 0"></p>${hasC||EDIT?'<p class="small" style="margin:12px 0 0"><button class="link" id="cancel" type="button">Cancelar</button></p>':''}</div>`}
+function wireLogin(){
+  if($('sair'))$('sair').onclick=()=>{KEY=null;EDIT=false;setup=false;try{sessionStorage.removeItem('escala-chave')}catch(e){}render()};
+  if($('trocar'))$('trocar').onclick=()=>{setup=true;render()};
+  if($('cfg'))$('cfg').onclick=()=>{setup=true;render()};
+  if($('cancel'))$('cancel').onclick=()=>{setup=false;render()};
+  if($('pinf'))$('pinf').onsubmit=async ev=>{ev.preventDefault();const m=$('lgm');if(Date.now()<waitUntil){m.textContent='Muitas tentativas. Aguarde alguns segundos.';return}
+    const pin=$('pin1').value.trim(),n=$('lgn').value.trim();if(!/^\d{6}$/.test(pin)){m.textContent='A senha tem 6 números.';return}
+    m.textContent='Conferindo…';let tok=null;try{tok=await openKey(saved.cofre,pin)}catch(e){}
+    if(!tok){tries++;if(tries>=5){waitUntil=Date.now()+30000;tries=0}m.textContent='Senha incorreta.';return}
+    if(!await checkKey(tok)){m.textContent='A senha está certa, mas a chave do GitHub venceu. Configure a senha de novo com uma chave nova.';return}
+    tries=0;KEY=tok;NOME=n;EDIT=true;try{sessionStorage.setItem('escala-chave',tok);localStorage.setItem('escala-nome',n)}catch(e){}render()};
+  if($('setf'))$('setf').onsubmit=async ev=>{ev.preventDefault();const m=$('lgm'),a=$('pin1').value.trim(),b=$('pin2').value.trim();
+    if(!/^\d{6}$/.test(a)){m.textContent='A senha precisa ter exatamente 6 números.';return}if(a!==b){m.textContent='As duas senhas não são iguais.';return}
+    let tok=KEY;if(!EDIT){tok=$('tok').value.trim();m.textContent='Conferindo a chave…';if(!await checkKey(tok)){m.textContent='Chave do GitHub inválida ou sem permissão para o escala-loja.';return}KEY=tok;NOME=$('lgn').value.trim()}
+    m.textContent='Salvando a senha…';const c=await lockKey(tok,a);
+    const ok=await commit(o=>{o.cofre=c},['Senha dos Ajustes '+(saved&&saved.cofre?'trocada':'criada')]);
+    if(!ok){m.textContent='Não deu para salvar a senha agora. Tente de novo.';return}
+    S.cofre=c;EDIT=true;setup=false;try{sessionStorage.setItem('escala-chave',tok);localStorage.setItem('escala-nome',NOME)}catch(e){}render();flash('Senha salva ✓')}}
+const u8b64=u=>{let t='';u.forEach(c=>t+=String.fromCharCode(c));return btoa(t)},b64u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function derive(pin,salt,it){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lockKey(tok,pin){const it=600000,salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await derive(pin,salt,it);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(tok));return{v:1,it,salt:u8b64(salt),iv:u8b64(iv),ct:u8b64(new Uint8Array(ct))}}
+async function openKey(c,pin){const k=await derive(pin,b64u8(c.salt),c.it||600000);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u8(c.iv)},k,b64u8(c.ct));return new TextDecoder().decode(pt)}
 async function checkKey(k){try{const r=await fetch('https://api.github.com/repos/'+REPO,{cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+k}});if(!r.ok)return false;const j=await r.json();return!!(j.permissions&&j.permissions.push)}catch(e){return false}}
 function rBar(){const d=dirty(),b=$('bar');b.hidden=!d;if(!d)return;
-  b.innerHTML=!EDIT?`<span class="small">Só consulta: para salvar, entre com a chave em Ajustes.</span><button class="btn" id="undo">Desfazer</button>`:`<span class="small" id="msg">${pend.length} alteraç${pend.length===1?'ão':'ões'} não salva${pend.length===1?'':'s'}</span><button class="btn" id="undo">Desfazer</button><button class="btn pri" id="save">Salvar para todos</button>`;
+  b.innerHTML=!EDIT?`<span class="small">Só consulta: para salvar, desbloqueie os Ajustes com a senha.</span><button class="btn" id="undo">Desfazer</button>`:`<span class="small" id="msg">${pend.length} alteraç${pend.length===1?'ão':'ões'} não salva${pend.length===1?'':'s'}</span><button class="btn" id="undo">Desfazer</button><button class="btn pri" id="save">Salvar para todos</button>`;
   $('undo').onclick=()=>{S=clone(saved);pend=[];edit=null;msg='';render()};if($('save'))$('save').onclick=publish}
-async function publish(){if(saving)return;saving=true;$('save').disabled=true;$('msg').textContent='Salvando…';
+async function commit(change,msgs){
   try{const r=await gh(API+'?ref=main&t='+Date.now(),{auth:true});
-    if(r.status===401){KEY=null;EDIT=false;try{localStorage.removeItem('escala-chave')}catch(e){}saving=false;render();flash('A chave de edição não vale mais. Entre de novo em Ajustes.');return}
+    if(r.status===401){KEY=null;EDIT=false;try{sessionStorage.removeItem('escala-chave')}catch(e){}return'auth'}
     let cur=null;if(r.ok){const j=await r.json();sha=j.sha;cur=norm(JSON.parse(b64dec(j.content)))}
-    if(cur&&JSON.stringify(cur)!==JSON.stringify(saved)){saving=false;saved=cur;$('msg').textContent='Outra pessoa salvou antes. Toque em Desfazer e refaça a alteração na versão nova.';return}
-    const ts=Date.now(),out=clone(S);pend.forEach(t=>out.log.push({ts,by:NOME||'',txt:t}));out.log=out.log.slice(-200);
-    const body={message:('Escala: '+(pend.join('; ')||'atualização')).slice(0,180),content:b64enc(JSON.stringify(out,null,1)+'\n'),branch:'main'};if(sha)body.sha=sha;
+    if(cur&&JSON.stringify(cur)!==JSON.stringify(saved)){saved=cur;return'conflict'}
+    const ts=Date.now(),out=change(clone(saved))||null;const o=out||clone(saved);if(!out)change(o);
+    msgs.forEach(t=>o.log.push({ts,by:NOME||'',txt:t}));o.log=o.log.slice(-200);
+    const body={message:('Escala: '+(msgs.join('; ')||'atualização')).slice(0,180),content:b64enc(JSON.stringify(o,null,1)+'\n'),branch:'main'};if(sha)body.sha=sha;
     const p=await gh(API,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(!p.ok)throw new Error(p.status);const pj=await p.json();sha=pj.content&&pj.content.sha;
-    saved=out;S=clone(out);pend=[];saving=false;render();flash('Salvo para todos ✓')}
-  catch(e){saving=false;if($('msg')){$('msg').textContent='Não deu para salvar agora. Confira a internet e tente de novo.';$('save').disabled=false}}}
+    if(!p.ok)return false;const pj=await p.json();sha=pj.content&&pj.content.sha;saved=o;return true}
+  catch(e){return false}}
+async function publish(){if(saving)return;saving=true;$('save').disabled=true;$('msg').textContent='Salvando…';
+  const cur=clone(S);const res=await commit(()=>{const o=clone(cur);delete o.log;return Object.assign(clone(saved),o)},pend);saving=false;
+  if(res===true){S=clone(saved);pend=[];render();flash('Salvo para todos ✓')}
+  else if(res==='auth'){render();flash('A senha precisa ser digitada de novo em Ajustes.')}
+  else if(res==='conflict'){$('msg').textContent='Outra pessoa salvou antes. Toque em Desfazer e refaça a alteração na versão nova.'}
+  else{$('msg').textContent='Não deu para salvar agora. Confira a internet e tente de novo.';$('save').disabled=false}}
 function flash(t){const b=$('bar');b.hidden=false;b.innerHTML=`<span>${esc(t)}</span>`;setTimeout(()=>{if(!dirty())b.hidden=true},3000)}
-function norm(d){if(!d.pausa)d.pausa={almoco:'12:00',cafe:'16:00',saem:2,ficam:2};d.trocas=d.trocas||{};d.ausencias=d.ausencias||[];d.log=d.log||[];return d}
+function norm(d){if(d.cofre===null)delete d.cofre;if(!d.pausa)d.pausa={almoco:'12:00',cafe:'16:00',saem:2,ficam:2};d.trocas=d.trocas||{};d.ausencias=d.ausencias||[];d.log=d.log||[];return d}
 async function load(){
   try{const r=await gh(API+'?ref=main&t='+Date.now(),{auth:!!KEY});if(r.ok){const j=await r.json();sha=j.sha;return norm(JSON.parse(b64dec(j.content)))}}catch(e){}
   try{const r=await fetch('escala.json?t='+Date.now(),{cache:'no-store'});if(r.ok)return norm(await r.json())}catch(e){}
@@ -417,7 +446,7 @@ async function load(){
 (async()=>{$('view').innerHTML='<p class="small">Carregando a escala…</p>';
   const d=await load();if(!d){$('view').innerHTML='<div class="err">Não foi possível carregar a escala. Confira a internet e recarregue a página.</div>';return}
   saved=d;S=clone(d);initDates();
-  if(KEY){EDIT=await checkKey(KEY);if(!EDIT){KEY=null;try{localStorage.removeItem('escala-chave')}catch(e){}}}
+  if(KEY){EDIT=await checkKey(KEY);if(!EDIT){KEY=null;try{sessionStorage.removeItem('escala-chave')}catch(e){}}}
   render()})();
 }
 </script>
