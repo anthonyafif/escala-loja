@@ -108,7 +108,7 @@ button.pill{cursor:pointer}button.pill:hover{outline:2px solid var(--sea)}
 label{display:block;font-size:13px;color:var(--mute);font-weight:500}
 input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;margin-top:4px;min-height:44px}
 input[type=checkbox]{width:22px;min-height:22px;margin:0;vertical-align:middle}
-.emp{display:grid;grid-template-columns:minmax(120px,1.4fr) repeat(2,minmax(100px,1fr)) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:end}
+.emp{display:grid;grid-template-columns:minmax(120px,1.4fr) repeat(3,minmax(90px,1fr)) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:end}
 .x{border:0;background:none;color:var(--coral);font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px}
 .sec{margin-top:30px}
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
@@ -171,7 +171,8 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const now=new Date(),today=new Date(now);today.setHours(12,0,0,0);
 const E=id=>S.equipe.find(e=>e.id===id);
 const col=id=>{const i=S.equipe.findIndex(e=>e.id===id),e=S.equipe[i];return`var(--c${((e&&e.cor!=null)?e.cor:Math.max(0,i))%6})`};
-const daily=e=>mins(e.saida)-mins(e.entrada)-S.almocoMin;
+const lunch=e=>+(e&&e.almocoMin||S.almocoMin);
+const daily=e=>mins(e.saida)-mins(e.entrada)-lunch(e);
 const limitOf=mon=>(add(mon,5)>=P('2027-12-16')?40:42)*60;
 const dirty=()=>JSON.stringify(S)!==JSON.stringify(saved);
 const mark=txt=>{pend.push(txt);render()};
@@ -179,10 +180,12 @@ const nm=ids=>ids.map(id=>E(id)?E(id).nome:'?').join(', ').replace(/, ([^,]*)$/,
 const firstMon=()=>{const st=monOf(P(S.inicio)),tm=monOf(today);return tm<st?st:tm};
 function week(mon){
   const fm=Object.fromEntries(S.feriados.map(f=>[f.d,f])),start=monOf(P(S.inicio));
-  const wi=Math.floor(Math.round((mon-start)/864e5)/7),r=((wi%4)+4)%4;
+  const D=Math.min(Math.max(S.equipe.length,4),5);
+  const wi=Math.floor(Math.round((mon-start)/864e5)/7),r=((wi%D)+D)%D;
   const days=[...Array(7)].map((_,i)=>{const d=add(mon,i),hol=fm[iso(d)]||null;return{d,i,hol,closed:i===6||(!!hol&&!hol.abre)}});
-  const cnt={4:0,5:0},off={};
-  S.equipe.forEach((e,k)=>{const b=(r+k)%4;let auto=b,moved=false;
+  const off={},base={};S.equipe.forEach((e,k)=>base[e.id]=(r+k)%D);
+  const cnt={4:0,5:0};Object.values(base).forEach(b=>{if(b in cnt&&!days[b].closed)cnt[b]++});
+  S.equipe.forEach((e,k)=>{const b=base[e.id];let auto=b,moved=false;
     if(days[b].closed){const c=[4,5].filter(j=>!days[j].closed).sort((a,c2)=>cnt[a]-cnt[c2]);if(c.length){auto=c[0];cnt[auto]++;moved=true}}
     const t=S.trocas[iso(mon)+'|'+e.id];const troca=t!=null&&t!==auto&&!days[t].closed;
     off[e.id]={idx:troca?t:auto,auto,base:b,moved:moved&&!troca,troca}});
@@ -192,10 +195,10 @@ function week(mon){
   return{r:r+1,mon,days,off,before:mon<start};
 }
 function pauses(x){if(x.closed||!x.present.length)return[];const out=[];
-  const ord=[...x.present].sort((a,b)=>mins(E(a).entrada)-mins(E(b).entrada)||S.equipe.indexOf(E(a))-S.equipe.indexOf(E(b)));
+  const ord=[...x.present].sort((a,b)=>mins(E(a).entrada)-mins(E(b).entrada)||mins(E(a).saida)-mins(E(b).saida)||S.equipe.indexOf(E(a))-S.equipe.indexOf(E(b)));
   const g=Math.max(1,Math.min(S.pausa.saem,ord.length-S.pausa.ficam));const groups=[];for(let i=0;i<ord.length;i+=g)groups.push(ord.slice(i,i+g));
-  let t=mins(S.pausa.almoco);groups.forEach(sai=>{out.push({s:t,e:t+S.almocoMin,t:hm(t),end:hm(t+S.almocoMin),lab:'Almoço',sai,fica:ord.filter(id=>!sai.includes(id))});t+=S.almocoMin});
-  t=Math.max(mins(S.pausa.cafe),t);groups.forEach(sai=>{out.push({s:t,e:t+S.cafeMin,t:hm(t),end:hm(t+S.cafeMin),lab:'Café',sai,fica:ord.filter(id=>!sai.includes(id))});t+=S.cafeMin});
+  let t=mins(S.pausa.almoco);groups.forEach(sai=>{const own=Object.fromEntries(sai.map(id=>[id,lunch(E(id))])),dur=Math.max(...Object.values(own));out.push({s:t,e:t+dur,t:hm(t),end:hm(t+dur),lab:'Almoço',sai,own,fica:ord.filter(id=>!sai.includes(id))});t+=dur});
+  t=Math.max(mins(S.pausa.cafe),t);groups.forEach(sai=>{out.push({s:t,e:t+S.cafeMin,t:hm(t),end:hm(t+S.cafeMin),lab:'Café',sai,own:Object.fromEntries(sai.map(id=>[id,S.cafeMin])),fica:ord.filter(id=>!sai.includes(id))});t+=S.cafeMin});
   return out;
 }
 function issues(w){const L=[];const ab=mins(S.loja.abre),fe=mins(S.loja.fecha);
@@ -265,21 +268,21 @@ function rDia(up){
     const ticks=[];for(let h=Math.ceil(A/60)*60;h<=B;h+=60)ticks.push(`<span style="left:${pct(h)}">${h/60}h</span>`);
     const rows=S.equipe.map(e=>{let tr='';
       if(x.present.includes(e.id)){const s=mins(e.entrada),f=mins(e.saida);tr=`<div class="seg work" style="left:${pct(s)};width:${wd(s,f)};background:${col(e.id)}"><span class="lg">${esc(e.entrada)}–${esc(e.saida)}</span></div>`;
-        ps.filter(p=>p.sai.includes(e.id)).forEach(p=>{tr+=`<div class="seg pause" style="left:${pct(p.s)};width:${wd(p.s,p.e)}" title="${p.lab} ${p.t}–${p.end}"><span class="lg">${p.lab}</span></div>`})}
+        ps.filter(p=>p.sai.includes(e.id)).forEach(p=>{const pe=p.s+(p.own[e.id]||p.e-p.s);tr+=`<div class="seg pause" style="left:${pct(p.s)};width:${wd(p.s,pe)}" title="${p.lab} ${p.t}–${hm(pe)}"><span class="lg">${p.lab}</span></div>`})}
       else if(x.aus[e.id])tr=`<div class="seg aus">${esc(x.aus[e.id].tipo)}</div>`;
       else tr=`<div class="seg off">Folga</div>`;
       return`<div class="tl-row"><div class="tl-name"><span class="dot" style="background:${col(e.id)}"></span>${esc(e.nome)}</div><div class="track">${tr}</div></div>`}).join('');
-    const cov=[];for(let m=A;m<B;m+=30){const mid=m+15,n=x.present.filter(id=>mins(E(id).entrada)<=mid&&mins(E(id).saida)>mid&&!ps.some(p=>p.sai.includes(id)&&p.s<=mid&&p.e>mid)).length;
+    const cov=[];for(let m=A;m<B;m+=30){const mid=m+15,n=x.present.filter(id=>mins(E(id).entrada)<=mid&&mins(E(id).saida)>mid&&!ps.some(p=>p.sai.includes(id)&&p.s<=mid&&p.s+(p.own[id]||p.e-p.s)>mid)).length;
       const bad=n<S.pausa.ficam;cov.push(`<div style="background:${bad?'var(--coralT)':'color-mix(in srgb,var(--sea) '+(12+n*14)+'%,var(--bg))'};color:${bad?'var(--coral)':n>=3?'var(--bg)':'var(--ink)'}" title="${hm(m)}: ${n} na loja">${n}</div>`)}
     const nowM=now.getHours()*60+now.getMinutes(),nowL=isT&&nowM>=A&&nowM<=B?`<div class="now" style="left:calc(var(--lw) + (100% - var(--lw)) * ${((nowM-A)/(B-A)).toFixed(4)})"></div>`:'';
     body=`<div class="tl-wrap"><div class="ticks">${ticks.join('')}</div><div class="lanes">${rows}${nowL}<div class="tl-row" style="margin-top:6px"><div class="tl-name small">Na loja</div><div class="cov">${cov.join('')}</div></div></div></div>
-    <div class="grid2"><div class="panel"><h2>Pausas do dia</h2><ul class="list">${ps.map(p=>`<li><span class="tm">${p.t}–${p.end}</span><span><b>${p.lab==='Café'?'Café da tarde':'Almoço'}</b>: ${esc(nm(p.sai))}<br><span class="${p.fica.length<S.pausa.ficam?'warn':'small'}">${!p.fica.length?'Ninguém fica na loja!':'Ficam '+esc(nm(p.fica))}</span></span></li>`).join('')}</ul>
-    <p class="small" style="margin:10px 0 0">Ficam sempre pelo menos ${S.pausa.ficam} na loja: com 4 trabalhando saem 2 por vez, com 3 sai 1 por vez.</p></div>
+    <div class="grid2"><div class="panel"><h2>Pausas do dia</h2><ul class="list">${ps.map(p=>`<li><span class="tm">${p.t}–${p.end}</span><span><b>${p.lab==='Café'?'Café da tarde':'Almoço'}</b>: ${esc(nm(p.sai))}${p.sai.filter(id=>p.s+p.own[id]<p.e).map(id=>` <span class="small">(${esc(E(id).nome)} volta ${hm(p.s+p.own[id])})</span>`).join('')}<br><span class="${p.fica.length<S.pausa.ficam?'warn':'small'}">${!p.fica.length?'Ninguém fica na loja!':'Ficam '+esc(nm(p.fica))}</span></span></li>`).join('')}</ul>
+    <p class="small" style="margin:10px 0 0">Saem no máximo ${S.pausa.saem} por vez e ficam sempre pelo menos ${S.pausa.ficam} na loja.</p></div>
     <div class="panel"><h2>${isT?'Agora':'Resumo do dia'}</h2>${isT?nowCard(x,ps,nowM):`<ul class="list">${x.present.map(id=>`<li><span class="tm" style="color:${col(id)}">${esc(E(id).entrada)}</span><span>${esc(E(id).nome)} até ${esc(E(id).saida)}</span></li>`).join('')}</ul>`}</div></div>`}
   $('view').innerHTML=`${alertsBox(up)}<p class="big">${title}</p><div class="status">${chips.join('')}</div>${dayIss.length?`<div class="err">${dayIss.map(q=>esc(q.t)).join('<br>')}</div>`:''}${body}`;
   wireGo();
 }
-function nowCard(x,ps,m){const inP=ps.filter(p=>p.s<=m&&p.e>m),next=ps.find(p=>p.s>m);
+function nowCard(x,ps,m){const inP=ps.map(p=>({...p,sai:p.sai.filter(id=>p.s<=m&&p.s+p.own[id]>m)})).filter(p=>p.sai.length),next=ps.find(p=>p.s>m);
   const working=x.present.filter(id=>mins(E(id).entrada)<=m&&mins(E(id).saida)>m&&!inP.some(p=>p.sai.includes(id)));
   if(m<mins(S.loja.abre))return`<p>A loja abre às <b>${S.loja.abre}</b>. Hoje trabalham ${esc(nm(x.present))}.</p>`;
   if(m>=mins(S.loja.fecha))return`<p>A loja já fechou. Amanhã: veja o próximo dia.</p>`;
@@ -352,21 +355,21 @@ function rPessoas(){
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const a=S.ausencias.find(x=>x.id===b.dataset.rm);S.ausencias=S.ausencias.filter(x=>x.id!==b.dataset.rm);mark(`Ausência removida: ${E(a.e)?E(a.e).nome:'?'} (${a.tipo})`)});
 }
 function rAj(){
-  const emp=S.equipe.map((e,k)=>`<div class="emp"><div class="nm"><label for="n_${e.id}"><span class="dot" style="background:${col(e.id)};display:inline-block;margin-right:6px"></span>Nome</label><input id="n_${e.id}" data-id="${e.id}" data-f="nome" value="${esc(e.nome)}"></div>${[['entrada','Entrada'],['saida','Saída']].map(([f,l])=>`<div><label for="${f}_${e.id}">${l}</label><input id="${f}_${e.id}" type="time" data-id="${e.id}" data-f="${f}" value="${esc(e[f])}"></div>`).join('')}<div class="nav"><button class="btn ico" data-mv="${e.id}" data-dir="-1" aria-label="Subir ${esc(e.nome)} no rodízio" ${k===0?'disabled':''}>↑</button><button class="btn ico" data-mv="${e.id}" data-dir="1" aria-label="Descer ${esc(e.nome)} no rodízio" ${k===S.equipe.length-1?'disabled':''}>↓</button><button class="x" data-del="${e.id}" ${S.equipe.length<2?'disabled':''}>Remover</button></div></div>`).join('');
+  const emp=S.equipe.map((e,k)=>`<div class="emp"><div class="nm"><label for="n_${e.id}"><span class="dot" style="background:${col(e.id)};display:inline-block;margin-right:6px"></span>Nome</label><input id="n_${e.id}" data-id="${e.id}" data-f="nome" value="${esc(e.nome)}"></div>${[['entrada','Entrada'],['saida','Saída']].map(([f,l])=>`<div><label for="${f}_${e.id}">${l}</label><input id="${f}_${e.id}" type="time" data-id="${e.id}" data-f="${f}" value="${esc(e[f])}"></div>`).join('')}<div><label for="al_${e.id}">Almoço (min)</label><input id="al_${e.id}" type="number" min="60" max="120" step="15" data-id="${e.id}" data-f="almocoMin" value="${lunch(e)}"></div><div class="nav"><button class="btn ico" data-mv="${e.id}" data-dir="-1" aria-label="Subir ${esc(e.nome)} no rodízio" ${k===0?'disabled':''}>↑</button><button class="btn ico" data-mv="${e.id}" data-dir="1" aria-label="Descer ${esc(e.nome)} no rodízio" ${k===S.equipe.length-1?'disabled':''}>↓</button><button class="x" data-del="${e.id}" ${S.equipe.length<2?'disabled':''}>Remover</button></div></div>`).join('');
   const chk=S.equipe.map(e=>{const d=daily(e),wk=d*5;return`<li><span class="tm">${esc(e.nome)}</span><span>${hrs(d)} por dia, ${hrs(wk)} por semana · <span class="${wk<=42*60?'okc':'warn'}">${wk<=40*60?'✓ dentro dos limites de 2026 e 2027':wk<=42*60?'✓ ok até 15/12/2027; depois o limite é 40h':'✗ acima de 42h'}</span></span></li>`}).join('');
   const fl=[...S.feriados].sort((a,b)=>a.d<b.d?-1:1);
   const log=[...S.log].reverse().slice(0,25);
   $('view').innerHTML=`<p class="big" style="margin-bottom:18px">Ajustes</p>${loginBox()}<fieldset ${EDIT?'':'disabled'} style="border:0;padding:0;margin:0;min-width:0"><h2>Loja</h2><div class="form"><div><label for="la">Abre</label><input id="la" type="time" value="${esc(S.loja.abre)}"></div><div><label for="lf">Fecha</label><input id="lf" type="time" value="${esc(S.loja.fecha)}"></div><div><label for="lm">Mínimo de pessoas na loja</label><input id="lm" type="number" min="1" max="10" value="${S.loja.minimo}"></div><div><label for="ini">Início do rodízio</label><input id="ini" type="date" value="${esc(S.inicio)}"></div></div>
   <div class="sec"><h2>Pausas</h2><div class="form"><div><label for="pa">Almoço começa às</label><input id="pa" type="time" value="${esc(S.pausa.almoco)}"></div><div><label for="am">Almoço (min)</label><input id="am" type="number" min="60" max="120" value="${S.almocoMin}"></div><div><label for="pc">Café começa às</label><input id="pc" type="time" value="${esc(S.pausa.cafe)}"></div><div><label for="cm">Café (min)</label><input id="cm" type="number" min="10" max="60" value="${S.cafeMin}"></div><div><label for="ps">Saem juntos (máx.)</label><input id="ps" type="number" min="1" max="5" value="${S.pausa.saem}"></div><div><label for="pf">Ficam na loja (mín.)</label><input id="pf" type="number" min="1" max="5" value="${S.pausa.ficam}"></div></div>
   <p class="small" style="margin:8px 0 0">As pausas de cada dia são montadas sozinhas: quem entra mais cedo almoça primeiro, e o café começa depois do último almoço.</p></div>
-  <div class="sec"><h2>Funcionários e ordem do rodízio</h2><p class="small" style="margin:0 0 6px">A ordem define as folgas: na semana 1 do rodízio, o 1º folga segunda, o 2º terça, o 3º quarta e o 4º quinta. A cada semana todos andam um dia, e a folga de segunda passa de um para outro. Use ↑ ↓ para mudar quem começa.</p>${emp}<div class="nav" style="margin-top:12px"><button class="btn" id="addE">+ Adicionar funcionário</button></div></div>
+  <div class="sec"><h2>Funcionários e ordem do rodízio</h2><p class="small" style="margin:0 0 6px">A ordem define as folgas: na semana 1 do rodízio, o 1º folga segunda, o 2º terça, o 3º quarta, o 4º quinta e, com 5 funcionários, o 5º sexta. A cada semana todos andam um dia, e a folga de segunda passa de um para outro. O almoço pode ser de 1h a 2h (CLT); use 2h para quem fica até o fechamento e entra às 9h. Use ↑ ↓ para mudar quem começa.</p>${emp}<div class="nav" style="margin-top:12px"><button class="btn" id="addE">+ Adicionar funcionário</button></div></div>
   <div class="sec"><h2>Feriados</h2><div class="scroll"><table class="lst"><thead><tr><th class="num">Data</th><th>Dia</th><th>Feriado</th><th>Tipo</th><th>Loja abre?</th><th></th></tr></thead><tbody>${fl.map(f=>{const d=P(f.d);return`<tr><td class="num">${dmy(d)}</td><td>${DN[(d.getDay()+6)%7]}</td><td>${esc(f.n)}</td><td>${esc(f.t)}</td><td><input type="checkbox" data-ab="${esc(f.d)}" ${f.abre?'checked':''} aria-label="Loja abre em ${esc(f.n)}"></td><td><button class="x" data-d="${esc(f.d)}">Remover</button></td></tr>`}).join('')}</tbody></table></div>
   <form id="ff" class="form" style="margin-top:14px"><div><label for="fd">Data</label><input id="fd" type="date" required></div><div><label for="fn">Nome</label><input id="fn" required placeholder="Ex.: Inventário"></div><div><label for="ft">Tipo</label><select id="ft"><option>Nacional</option><option>Estadual (RJ)</option><option>Municipal</option><option>Loja fechada</option></select></div><div><button class="btn pri" type="submit">Adicionar</button></div></form>
   <p class="small">Fontes: feriados de 2027 do estado do RJ (terça de Carnaval pela Lei estadual 5.243/2008) e calendário municipal de Angra dos Reis (6/1 e 8/12). Abrir em feriado exige Termo de Adesão no sindicato, conforme a CCT do comércio de Angra.</p></div>
   <div class="grid2"><div class="panel"><h2>Conferência da jornada</h2><ul class="list">${chk}</ul><p class="small" style="margin:8px 0 0">Almoço entre 1h e 2h (CLT, art. 71). O café conta como hora trabalhada.</p></div>
   <div class="panel"><h2>Histórico de alterações</h2>${log.length?`<ul class="list">${log.map(l=>`<li><span class="small">${esc(new Date(l.ts).toLocaleDateString('pt-BR'))}</span><span>${esc(l.txt)}${l.by&&!/^(user_|u_)/.test(l.by)?`<br><span class="small">por ${esc(l.by)}</span>`:''}</span></li>`).join('')}</ul>`:'<p class="small">Nenhuma alteração salva ainda.</p>'}</div></div></fieldset>`;
   wireLogin();
-  document.querySelectorAll('.emp input').forEach(i=>i.onchange=()=>{const e=E(i.dataset.id),v=i.value.trim();if(!v)return render();const old=e[i.dataset.f];e[i.dataset.f]=v;mark(`${old} → ${v} (${i.dataset.f==='nome'?'nome':e.nome+', '+i.dataset.f})`)});
+  document.querySelectorAll('.emp input').forEach(i=>i.onchange=()=>{const e=E(i.dataset.id);let v=i.value.trim();if(!v)return render();if(i.dataset.f==='almocoMin'){v=Math.min(120,Math.max(60,Math.round(+v)||S.almocoMin));if(v===S.almocoMin){delete e.almocoMin;mark(`${e.nome}: almoço padrão`);return}}const old=e[i.dataset.f];e[i.dataset.f]=v;mark(`${old} → ${v} (${i.dataset.f==='nome'?'nome':e.nome+', '+i.dataset.f})`)});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const e=E(b.dataset.del);S.equipe=S.equipe.filter(x=>x.id!==e.id);S.ausencias=S.ausencias.filter(a=>a.e!==e.id);Object.keys(S.trocas).forEach(k=>{if(k.endsWith('|'+e.id))delete S.trocas[k]});mark(`Funcionário removido: ${e.nome}`)});
   document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const i=S.equipe.findIndex(e=>e.id===b.dataset.mv),j=i+(+b.dataset.dir);if(j<0||j>=S.equipe.length)return;S.equipe.forEach((e,k)=>{if(e.cor==null)e.cor=k%6});[S.equipe[i],S.equipe[j]]=[S.equipe[j],S.equipe[i]];mark('Ordem do rodízio: '+S.equipe.map(e=>e.nome).join(', '))});
   $('addE').onclick=()=>{const b=S.equipe[S.equipe.length-1]||{entrada:'09:00',saida:'18:00'};S.equipe.push({id:uid('e'),nome:'Novo funcionário',entrada:b.entrada,saida:b.saida,cor:S.equipe.length%6});mark('Funcionário adicionado')};

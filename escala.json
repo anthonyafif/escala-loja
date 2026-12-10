@@ -32,16 +32,25 @@
   {
    "id": "e3",
    "nome": "André",
-   "entrada": "09:30",
+   "entrada": "09:00",
    "saida": "19:00",
-   "cor": 2
+   "cor": 2,
+   "almocoMin": 120
   },
   {
    "id": "e4",
    "nome": "Ellen",
-   "entrada": "09:30",
+   "entrada": "09:00",
    "saida": "19:00",
-   "cor": 3
+   "cor": 3,
+   "almocoMin": 120
+  },
+  {
+   "id": "e5",
+   "nome": "João",
+   "entrada": "09:00",
+   "saida": "18:30",
+   "cor": 4
   }
  ],
  "feriados": [
@@ -128,5 +137,21 @@
  ],
  "trocas": {},
  "ausencias": [],
- "log": []
+ "log": [
+  {
+   "ts": 1796919848067,
+   "by": "Anthony",
+   "txt": "Todos os horários passam a começar às 09:00"
+  },
+  {
+   "ts": 1796919848067,
+   "by": "Anthony",
+   "txt": "André e Ellen: 09:00–19:00 com almoço de 2h"
+  },
+  {
+   "ts": 1796919848067,
+   "by": "Anthony",
+   "txt": "Funcionário adicionado: João (09:00–18:30)"
+  }
+ ]
 }
