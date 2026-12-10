@@ -3,7 +3,8 @@
  "loja": {
   "abre": "09:00",
   "fecha": "19:00",
-  "minimo": 2
+  "minimo": 2,
+  "minFecha": 2
  },
  "inicio": "2026-12-14",
  "almocoMin": 90,
@@ -49,8 +50,9 @@
    "id": "e5",
    "nome": "João",
    "entrada": "09:00",
-   "saida": "18:30",
-   "cor": 4
+   "saida": "19:00",
+   "cor": 4,
+   "almocoMin": 120
   }
  ],
  "feriados": [
@@ -152,6 +154,16 @@
    "ts": 1796919848067,
    "by": "Anthony",
    "txt": "Funcionário adicionado: João (09:00–18:30)"
+  },
+  {
+   "ts": 1796920805589,
+   "by": "Anthony",
+   "txt": "João: 09:00–19:00 com almoço de 2h"
+  },
+  {
+   "ts": 1796920805589,
+   "by": "Anthony",
+   "txt": "Mínimo de 2 pessoas no fechamento (depois das 18:30)"
   }
  ]
 }
