@@ -5,7 +5,7 @@
   "fecha": "19:00",
   "minimo": 2,
   "minFecha": 2,
-  "sabFecha": "18:00",
+  "sabFecha": "18:30",
   "sabEntrada": "09:00"
  },
  "inicio": "2026-12-14",
@@ -218,6 +218,11 @@
    "ts": 1796924088673,
    "by": "Anthony",
    "txt": "Máximo da 5x2 sem hora extra: café conta como hora trabalhada, seg a sex 9h–19h = 8h30, sáb 9h–18h = 7h30, 41h30 por semana (limite 42h)"
+  },
+  {
+   "ts": 1796924567658,
+   "by": "Anthony",
+   "txt": "42h por semana: sábado 9h–18h30 (8h), seg a sex 9h–19h (8h30)"
   }
  ],
  "cofre": {
