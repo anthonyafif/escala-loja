@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Escala da Loja</title>
+<title>Escala · Diving Multimarcas</title>
+<link rel="icon" type="image/png" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +28,9 @@ h2{font:600 19px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
 .big{font:800 clamp(26px,4.4vw,38px)/1.08 Archivo,Inter,sans-serif;letter-spacing:-.02em;margin:0}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
 .sub{color:var(--mute);margin:4px 0 0;font-size:14px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:72px;height:72px;border-radius:50%;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+@media(max-width:700px){.brand img{width:54px;height:54px}.brand{gap:10px}}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:20px}
 .tabs button{border:0;background:none;color:var(--mute);font:600 15px Inter,sans-serif;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;min-height:44px;display:flex;gap:8px;align-items:center}
 .tabs button[aria-selected=true]{color:var(--sea);border-bottom-color:var(--sea)}
@@ -137,7 +142,7 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0;vertical-align:middle}
 <body>
 <div id="app">
 <div class="band">
-<div class="head"><div><h1>Escala da Loja</h1><p class="sub" id="sub"></p></div><div class="nav" id="nav"></div></div>
+<div class="head"><div class="brand"><img src="logo.png" alt="Diving Multimarcas" width="72" height="72"><div><h1>Escala da Loja</h1><p class="sub" id="sub"></p></div></div><div class="nav" id="nav"></div></div>
 <div class="tabs" role="tablist" id="tabs"></div>
 <div id="view"></div>
 <p class="small" style="margin-top:32px">Escala 5x2 pela EC 141/2026 (início em 16/12/2026): até 42h por semana, 40h a partir de 16/12/2027. Folga que cai em feriado passa para sexta, ou sábado se sexta também for feriado. Feriados nacionais, estaduais (RJ) e municipais de Angra dos Reis. Confira com a contabilidade e a convenção coletiva antes de aplicar.</p>
@@ -238,7 +243,7 @@ function render(){
   const tb=TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${IC[k]}<span>${l}</span>${k==='dia'&&ne?`<span class="chip coral" style="padding:0 7px">${ne}</span>`:''}</button>`).join('');
   $('tabs').innerHTML=tb;$('bnav').innerHTML=tb;
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
-  $('sub').textContent=`Angra dos Reis · seg a sáb, ${S.loja.abre} às ${S.loja.fecha}`;
+  $('sub').textContent=`Diving Multimarcas · Angra dos Reis · seg a sáb, ${S.loja.abre} às ${S.loja.fecha}`;
   $('nav').innerHTML='';
   ({dia:()=>rDia(up),semana:()=>rSemana(up),mes:rMes,pessoas:rPessoas,ajustes:rAj})[tab]();
   rBar();
