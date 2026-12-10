@@ -22,15 +22,17 @@
    "id": "e1",
    "nome": "Bruna",
    "entrada": "09:00",
-   "saida": "18:30",
-   "cor": 0
+   "saida": "19:00",
+   "cor": 0,
+   "almocoMin": 120
   },
   {
    "id": "e2",
    "nome": "Jennifer",
    "entrada": "09:00",
-   "saida": "18:30",
-   "cor": 1
+   "saida": "19:00",
+   "cor": 1,
+   "almocoMin": 120
   },
   {
    "id": "e3",
@@ -171,6 +173,11 @@
    "ts": 1796921167521,
    "by": "Anthony",
    "txt": "Sábado: loja fecha às 18:00; todos 09:00–18:00 com almoço de 1h"
+  },
+  {
+   "ts": 1796921397376,
+   "by": "Anthony",
+   "txt": "Segunda a sexta: todos 09:00–19:00 com almoço de 2h"
   }
  ]
 }
