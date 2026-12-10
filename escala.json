@@ -5,8 +5,7 @@
   "fecha": "19:00",
   "minimo": 2,
   "minFecha": 2,
-  "sabFecha": "18:00",
-  "sabAlmoco": 60
+  "sabFecha": "18:00"
  },
  "inicio": "2026-12-14",
  "almocoMin": 90,
@@ -22,41 +21,36 @@
    "id": "e1",
    "nome": "Bruna",
    "entrada": "09:00",
-   "saida": "19:00",
-   "cor": 0,
-   "almocoMin": 120
+   "saida": "18:30",
+   "cor": 0
   },
   {
    "id": "e2",
    "nome": "Jennifer",
    "entrada": "09:00",
-   "saida": "19:00",
-   "cor": 1,
-   "almocoMin": 120
+   "saida": "18:30",
+   "cor": 1
   },
   {
    "id": "e3",
    "nome": "André",
-   "entrada": "09:00",
+   "entrada": "09:30",
    "saida": "19:00",
-   "cor": 2,
-   "almocoMin": 120
+   "cor": 2
   },
   {
    "id": "e4",
    "nome": "Ellen",
-   "entrada": "09:00",
+   "entrada": "09:30",
    "saida": "19:00",
-   "cor": 3,
-   "almocoMin": 120
+   "cor": 3
   },
   {
    "id": "e5",
    "nome": "João",
-   "entrada": "09:00",
+   "entrada": "09:30",
    "saida": "19:00",
-   "cor": 4,
-   "almocoMin": 120
+   "cor": 4
   }
  ],
  "feriados": [
@@ -178,6 +172,11 @@
    "ts": 1796921397376,
    "by": "Anthony",
    "txt": "Segunda a sexta: todos 09:00–19:00 com almoço de 2h"
+  },
+  {
+   "ts": 1796921616779,
+   "by": "Anthony",
+   "txt": "Almoço de 1h30 para todos: Bruna e Jennifer 09:00–18:30; André, Ellen e João 09:30–19:00"
   }
  ]
 }
