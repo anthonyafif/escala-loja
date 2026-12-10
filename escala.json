@@ -203,6 +203,11 @@
    "ts": 1796922702349,
    "by": "Anthony",
    "txt": "Todos entram 09:00 e saem 19:00 (seg a sex), almoço 1h30 e café 30 min; sáb 09:00–18:00; compensação no sábado"
+  },
+  {
+   "ts": 1796922749093,
+   "by": "Anthony",
+   "txt": "Café da tarde de 30 min é intervalo (igual ao ponto eletrônico): seg a sex 8h por dia, sáb 7h"
   }
  ],
  "cofre": {
@@ -211,5 +216,6 @@
   "salt": "UY6u9kkTelN5ma2S0ey7TA==",
   "iv": "PDd1Cim3vwLANAxG",
   "ct": "jyY+TGs2wUL9K+cp7effuRu9rF43IoEdrFzr3LEru4vjP48mOO8AYj1WPI06zUWdrWUYTvRsKsjMQz5sNY0ECmJyNogfUOLyrbXt3suiRg1kDvPUaiMxbix5l1G087p5y5S9t3FZn9Guam6atw=="
- }
+ },
+ "cafePago": false
 }
