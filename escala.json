@@ -8,7 +8,7 @@
   "sabFecha": "18:00",
   "sabEntrada": "09:00"
  },
- "inicio": "2026-12-14",
+ "inicio": "2026-12-16",
  "almocoMin": 90,
  "cafeMin": 30,
  "pausa": {
@@ -208,6 +208,11 @@
    "ts": 1796922749093,
    "by": "Anthony",
    "txt": "Café da tarde de 30 min é intervalo (igual ao ponto eletrônico): seg a sex 8h por dia, sáb 7h"
+  },
+  {
+   "ts": 1796923884100,
+   "by": "Anthony",
+   "txt": "Escala 5x2 começa na quarta, 16/12/2026 (data em que a lei entra em vigor)"
   }
  ],
  "cofre": {
