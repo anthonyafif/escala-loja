@@ -5,7 +5,8 @@
   "fecha": "19:00",
   "minimo": 2,
   "minFecha": 2,
-  "sabFecha": "18:00"
+  "sabFecha": "18:00",
+  "sabEntrada": "09:00"
  },
  "inicio": "2026-12-14",
  "almocoMin": 90,
@@ -21,34 +22,34 @@
    "id": "e1",
    "nome": "Bruna",
    "entrada": "09:00",
-   "saida": "19:00",
+   "saida": "18:54",
    "cor": 0
   },
   {
    "id": "e2",
    "nome": "Jennifer",
    "entrada": "09:00",
-   "saida": "19:00",
+   "saida": "18:54",
    "cor": 1
   },
   {
    "id": "e3",
    "nome": "André",
-   "entrada": "09:00",
+   "entrada": "09:06",
    "saida": "19:00",
    "cor": 2
   },
   {
    "id": "e4",
    "nome": "Ellen",
-   "entrada": "09:00",
+   "entrada": "09:06",
    "saida": "19:00",
    "cor": 3
   },
   {
    "id": "e5",
    "nome": "João",
-   "entrada": "09:00",
+   "entrada": "09:06",
    "saida": "19:00",
    "cor": 4
   }
@@ -192,6 +193,11 @@
    "ts": 1796922319504,
    "by": "Anthony",
    "txt": "Senha dos Ajustes criada"
+  },
+  {
+   "ts": 1796922472451,
+   "by": "Anthony",
+   "txt": "Sem hora extra: Bruna e Jennifer 09:00–18:54; André, Ellen e João 09:06–19:00; almoço 1h30. Sáb: todos 09:00–18:00"
   }
  ],
  "cofre": {
