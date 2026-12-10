@@ -4,7 +4,9 @@
   "abre": "09:00",
   "fecha": "19:00",
   "minimo": 2,
-  "minFecha": 2
+  "minFecha": 2,
+  "sabFecha": "18:00",
+  "sabAlmoco": 60
  },
  "inicio": "2026-12-14",
  "almocoMin": 90,
@@ -164,6 +166,11 @@
    "ts": 1796920805589,
    "by": "Anthony",
    "txt": "Mínimo de 2 pessoas no fechamento (depois das 18:30)"
+  },
+  {
+   "ts": 1796921167521,
+   "by": "Anthony",
+   "txt": "Sábado: loja fecha às 18:00; todos 09:00–18:00 com almoço de 1h"
   }
  ]
 }
