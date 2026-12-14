@@ -7,6 +7,11 @@
 <title>Escala · Diving Multimarcas</title>
 <link rel="icon" type="image/png" href="icone.png">
 <link rel="apple-touch-icon" href="icone.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Escala Diving">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -77,6 +82,7 @@ h2{font:600 19px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
 .closed b{display:block;font:800 26px Archivo,Inter,sans-serif;color:var(--sand)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:22px}
 .panel{background:var(--panel);border-radius:14px;padding:18px}
+.me{border-left:6px solid var(--mc,var(--sea));margin:0 0 18px}.me .hoje{font:800 clamp(24px,5vw,32px)/1.1 Archivo,Inter,sans-serif;margin:2px 0 6px}.me .pz{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.me .nx{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:0}.me .nx div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.3}.me .nx b{display:block;font-size:12px;color:var(--mute);font-weight:600}.me .nx .f{background:var(--coralT);color:var(--coral)}.who-pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}.mehd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
 .list li:last-child{border-bottom:0}
@@ -239,7 +245,23 @@ mes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
 pessoas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.9 5.3 5.4"/></svg>',
 ajustes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'};
 const TABS=[['dia','Dia'],['semana','Semana'],['mes','Mês'],['pessoas','Equipe'],['ajustes','Ajustes']];
-let tab='dia',dsel,cur,mcur,edit=null,pid=null,msg='';
+let tab='dia',dsel,cur,mcur,edit=null,pid=null,msg='',ME='';
+try{ME=localStorage.getItem('escala-eu')||''}catch(e){}
+function setMe(v){ME=v;try{localStorage.setItem('escala-eu',v)}catch(e){}render()}
+function myDay(d,id){const w=week(monOf(d)),x=w.days[(d.getDay()+6)%7];
+  if(x.closed)return{k:'c',t:x.hol?x.hol.n:x.i===6?'Domingo':'Loja fechada'};
+  if(x.aus[id])return{k:'f',t:x.aus[id].tipo};
+  if(!x.present.includes(id))return{k:'f',t:'Folga'+(w.off[id].troca?' (troca)':'')};
+  const e=ED(id,x),ps=pauses(x).filter(p=>p.sai.includes(id)).map(p=>({lab:p.lab==='Café'?'Café':'Almoço',t:p.t,end:hm(p.s+(p.own[id]||p.e-p.s))}));
+  return{k:'w',t:e.entrada+'–'+e.saida,ps}}
+function myCard(){
+  if(!S.equipe.length||ME==='todos')return'';
+  const me=S.equipe.find(e=>e.id===ME);
+  if(!me)return`<div class="panel me"><h2>Quem é você?</h2><p class="small" style="margin:0">Escolha seu nome uma vez. Este celular vai abrir direto na sua escala.</p><div class="who-pick">${S.equipe.map(e=>`<button class="btn" data-me="${e.id}"><span class="dot" style="background:${col(e.id)};display:inline-block;margin-right:6px"></span>${esc(e.nome)}</button>`).join('')}<button class="btn" data-me="todos">Ver a loja toda</button></div></div>`;
+  const t=myDay(today,ME);let nf=null;for(let i=1;i<=42&&!nf;i++){const d=add(today,i),r=myDay(d,ME);if(r.k==='f')nf={d,r}}
+  const nx=[];for(let i=1;i<=6;i++){const d=add(today,i),r=myDay(d,ME);nx.push(`<div class="${r.k==='f'?'f':''}"><b>${DN[(d.getDay()+6)%7]} ${dm(d)}</b>${esc(r.t)}</div>`)}
+  const hoje=t.k==='w'?`<p class="hoje">Hoje: ${esc(t.t)}</p><div class="pz">${t.ps.map(p=>`<span class="chip ${p.lab==='Café'?'sand':'sea'}">${p.lab} ${p.t}–${p.end}</span>`).join('')}</div>`:`<p class="hoje">Hoje: ${esc(t.t)}</p>`;
+  return`<div class="panel me" style="--mc:${col(ME)}"><div class="mehd"><h2 style="margin:0">Minha escala · ${esc(me.nome)}</h2><button class="link" data-me="">trocar</button></div>${hoje}${nf?`<p style="margin:0 0 10px"><span class="chip coral">Próxima folga: ${DL[(nf.d.getDay()+6)%7]}, ${dm(nf.d)}</span></p>`:''}<div class="nx">${nx.join('')}</div><details class="small" style="margin-top:10px"><summary>Pôr o ícone na tela do celular</summary>iPhone: no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. Android: no Chrome, toque nos três pontinhos e depois em <b>Adicionar à tela inicial</b>.</details></div>`}
 try{tab=localStorage.getItem('escala-tab2')||'dia'}catch(e){}
 try{const t=sessionStorage.getItem('escala-tab2');if(t){tab=t;sessionStorage.removeItem('escala-tab2')}}catch(e){}
 if(!TABS.some(t=>t[0]===tab))tab='dia';
@@ -292,8 +314,8 @@ function rDia(up){
     <div class="grid2"><div class="panel"><h2>Pausas do dia</h2><ul class="list">${ps.map(p=>`<li><span class="tm">${p.t}–${p.end}</span><span><b>${p.lab==='Café'?'Café da tarde':'Almoço'}</b>: ${esc(nm(p.sai))}${p.sai.filter(id=>p.s+p.own[id]<p.e).map(id=>` <span class="small">(${esc(E(id).nome)} volta ${hm(p.s+p.own[id])})</span>`).join('')}<br><span class="${p.fica.length<S.pausa.ficam?'warn':'small'}">${!p.fica.length?'Ninguém fica na loja!':'Ficam '+esc(nm(p.fica))}</span></span></li>`).join('')}</ul>
     <p class="small" style="margin:10px 0 0">Saem no máximo ${S.pausa.saem} por vez e ficam sempre pelo menos ${S.pausa.ficam} na loja.</p></div>
     <div class="panel"><h2>${isT?'Agora':'Resumo do dia'}</h2>${isT?nowCard(x,ps,nowM):`<ul class="list">${x.present.map(id=>`<li><span class="tm" style="color:${col(id)}">${esc(E(id).entrada)}</span><span>${esc(E(id).nome)} até ${esc(E(id).saida)}</span></li>`).join('')}</ul>`}</div></div>`}
-  $('view').innerHTML=`${alertsBox(up)}<p class="big">${title}</p><div class="status">${chips.join('')}</div>${dayIss.length?`<div class="err">${dayIss.map(q=>esc(q.t)).join('<br>')}</div>`:''}${body}`;
-  wireGo();
+  $('view').innerHTML=`${isT?myCard():''}${alertsBox(up)}<p class="big">${title}</p><div class="status">${chips.join('')}</div>${dayIss.length?`<div class="err">${dayIss.map(q=>esc(q.t)).join('<br>')}</div>`:''}${body}${ME==='todos'&&isT?'<p class="small" style="margin-top:14px"><button class="link" data-me="">Abrir na minha escala</button></p>':''}`;
+  wireGo();document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>setMe(b.dataset.me));
 }
 function nowCard(x,ps,m){const E=id=>ED(id,x);const inP=ps.map(p=>({...p,sai:p.sai.filter(id=>p.s<=m&&p.s+p.own[id]>m)})).filter(p=>p.sai.length),next=ps.find(p=>p.s>m);
   const working=x.present.filter(id=>mins(E(id).entrada)<=m&&mins(E(id).saida)>m&&!inP.some(p=>p.sai.includes(id)));
@@ -311,7 +333,7 @@ function rSemana(up){
   const rows=S.equipe.map(e=>`<tr><td class="who"><span class="dot" style="background:${col(e.id)};display:inline-block;margin-right:6px"></span>${esc(e.nome)}</td>${w.days.map(x=>{const c=cell(w,e,x),can=!x.closed&&EDIT;const inner=`<span class="lg">${esc(c[1])}${c[3]?`<span class="mv">${esc(c[3])}</span>`:''}</span><span class="sh">${esc(c[2])}</span>`;return`<td>${can?`<button class="pill ${c[0]}" data-e="${e.id}" aria-label="${esc(e.nome)} ${DN[x.i]}: ${esc(c[1])}. Trocar folga">${inner}</button>`:`<span class="pill ${c[0]}">${inner}</span>`}</td>`}).join('')}</tr>`).join('');
   const tot=`<tr class="tot"><td>Na loja</td>${w.days.map(x=>`<td class="${!x.closed&&x.present.length<=S.loja.minimo?'warn':''}">${x.closed?'—':x.present.length}</td>`).join('')}</tr>`;
   let ed='';if(edit){const e=E(edit),o=w.off[edit];
-    ed=`<div class="panel" style="margin-top:16px;border:2px solid ${col(edit)}"><h2>Trocar folga de ${esc(e.nome)}</h2><p class="small" style="margin:0">Semana de ${dm(cur)}. Pelo rodízio a folga seria ${DL[o.auto]}. A troca vale só para esta semana.</p>
+    ed=`<div class="panel" id="trocaBox" style="margin-top:16px;border:2px solid ${col(edit)}"><h2>Trocar folga de ${esc(e.nome)}</h2><p class="small" style="margin:0">Semana de ${dm(cur)}. Pelo rodízio a folga seria ${DL[o.auto]}. A troca vale só para esta semana.</p>
     <div class="days">${w.days.slice(0,6).map(d=>`<button class="btn${o.idx===d.i?' on':''}" data-to="${d.i}" ${d.closed?'disabled':''}>${DN[d.i]} ${dm(d.d)}</button>`).join('')}</div>
     <div class="nav">${o.troca?'<button class="btn" id="auto">Voltar ao automático</button>':''}<button class="btn" id="fechar">Fechar</button></div>${msg?`<p class="err" style="margin:12px 0 0">${msg}</p>`:''}</div>`}
   const sum=S.equipe.map(e=>{const n=w.days.filter(x=>!x.closed&&w.off[e.id].idx!==x.i&&!x.aus[e.id]).length;return`<tr><td><span class="dot" style="background:${col(e.id)};display:inline-block;margin-right:6px"></span>${esc(e.nome)}</td><td>${DN[w.off[e.id].idx]} + Dom</td><td class="num">${n} dias</td><td class="num">${hrs(weekMins(w,e))}</td></tr>`}).join('');
@@ -323,7 +345,7 @@ function rSemana(up){
   <div class="grid2"><div class="panel"><h2>Horas da semana</h2><div class="scroll"><table class="lst"><thead><tr><th>Quem</th><th>Folgas</th><th class="num">Trabalha</th><th class="num">Horas</th></tr></thead><tbody>${sum}</tbody></table></div>${S.equipe.some(extraDia)?`<p class="small" style="margin:8px 0 0">De segunda a sexta são 8h30 por dia, compensadas no sábado, que é mais curto. A semana fica em 41h30, abaixo de 42h, sem hora extra. Para isso, cada funcionário assina o acordo de compensação de horas.</p>`:''}</div>
   <div class="panel"><h2>Feriados</h2><p style="margin:0">${hols||'Sem feriado nesta semana.'}</p><p class="small" style="margin:8px 0 0">O feriado é descanso pago, além das duas folgas.</p></div></div>`;
   wireGo();
-  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{edit=b.dataset.e;msg='';render()});
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{edit=b.dataset.e;msg='';render();const p=document.getElementById('trocaBox');if(p)p.scrollIntoView({behavior:'smooth',block:'center'})});
   document.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>trySwap(+b.dataset.to));
   if($('auto'))$('auto').onclick=()=>{delete S.trocas[iso(cur)+'|'+edit];msg='';mark(`Troca desfeita: ${E(edit).nome}, semana ${dm(cur)}`)};
   if($('fechar'))$('fechar').onclick=()=>{edit=null;msg='';render()};
