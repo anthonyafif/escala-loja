@@ -228,6 +228,11 @@
    "ts": 1796924645536,
    "by": "Anthony",
    "txt": "Sábado volta para 9h–18h: semana de 41h30"
+  },
+  {
+   "ts": 1797262631162,
+   "by": "Anthony",
+   "txt": "Café da tarde é descanso, igual ao almoço: seg a sex 9h–19h = 8h, sáb 9h–18h = 7h, 39h por semana"
   }
  ],
  "cofre": {
@@ -237,5 +242,5 @@
   "iv": "PDd1Cim3vwLANAxG",
   "ct": "jyY+TGs2wUL9K+cp7effuRu9rF43IoEdrFzr3LEru4vjP48mOO8AYj1WPI06zUWdrWUYTvRsKsjMQz5sNY0ECmJyNogfUOLyrbXt3suiRg1kDvPUaiMxbix5l1G087p5y5S9t3FZn9Guam6atw=="
  },
- "cafePago": true
+ "cafePago": false
 }
